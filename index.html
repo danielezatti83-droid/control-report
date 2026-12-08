@@ -574,7 +574,7 @@ const EXTRA={
  ver:['Crateri / fori di spillo','Spessore insufficiente sugli spigoli','Segni di mascheratura / ganci visibili','Bolle / sollevamenti','Aloni / macchie','Spessore eccessivo / accumuli','Sovra-cottura (ingiallimento)','Polimerizzazione insufficiente (superficie tenera)','Graffi dopo la verniciatura']
 };
 PH.forEach(p=>p.checks.push(...(EXTRA[p.k]||[])));
-const GEN=['Particolare / descrizione','Codice','Disegno n. / rev.','Stampo n.','Operatore / presenti','Motivo delle prove','Rif. ordine / lotto','Materiale (tipo / qualità)','Spessore nominale [mm]','Spessore misurato [mm]','Lotto / certificato','Strumenti di misura (id. / taratura)','Reparto / linea'];
+const GEN=['Particolare / descrizione','Codice','Disegno n. / rev.','Stampo n.','Operatore / presenti','Motivo delle prove','Rif. ordine / lotto','Materiale (tipo / qualità)','Spessore nominale [mm]','Spessore misurato [mm]','Lotto / certificato','Strumenti di misura (id. / taratura)','Reparto / linea','Referente del controllo'];
 const tabsList=()=>[['gen','Generali'],...cyc().map(p=>[p.k,p.n]),['reg','Regolazioni'],['rep','Report']];
 const ESITI=[['ok','OK'],['ri','Con riserva'],['ko','NO']];
 const ESITO_TXT={ok:'OK',ri:'OK con riserva',ko:'NO'};
@@ -684,7 +684,7 @@ function render(){if(!tabsList().some(t=>t[0]===tab))tab='gen';document.getEleme
 const M=document.getElementById('main');
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('[data-a=tab]');if(b){tab=b.dataset.k;render();window.scrollTo(0,0)}});
 M.addEventListener('input',e=>{const t=e.target,a=t.dataset.a,k=t.dataset.k,i=+t.dataset.i;if(!a)return;
- if(a==='gen'){S.gen[t.dataset.f]=t.value;if(t.dataset.f==='f1')renderCodes();if(t.dataset.f==='f4'||t.dataset.f==='f12'){try{const o=opDef();o[t.dataset.f]=t.value;localStorage.setItem('opDef',JSON.stringify(o))}catch(e){}}}
+ if(a==='gen'){S.gen[t.dataset.f]=t.value;if(t.dataset.f==='f1')renderCodes();if(['f4','f12','f13'].includes(t.dataset.f)){try{const o=opDef();o[t.dataset.f]=t.value;localStorage.setItem('opDef',JSON.stringify(o))}catch(e){}}}
  else if(a==='par')S.ph[k].params[i]=t.value;
  else if(a==='note')S.ph[k].note=t.value;
  else if(a==='altro')S.ph[k].altro=t.value;
