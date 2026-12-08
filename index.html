@@ -79,6 +79,22 @@ select,input,textarea,button{touch-action:manipulation}
 .pchip.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
 .pchip.on::after{content:'✓';position:absolute;top:0;right:0;background:var(--ok);color:#fff;font-size:12px;padding:0 5px;border-bottom-left-radius:6px}
 .lkh{font-size:12px;color:var(--mut);font-weight:600;margin-top:4px}
+
+.bn{background:#fff3d6;border:1px solid #d99a00;border-radius:12px;padding:12px;font-size:14px;margin-bottom:0}
+.bn b{color:#8a5a00}
+.eg{border-radius:12px;padding:12px;margin-bottom:12px;border:2px solid}
+.eg.ok{background:#dff3e6;border-color:var(--ok)}.eg.ri{background:#fff3d6;border-color:#d99a00}.eg.ko{background:#fde8e6;border-color:var(--ko)}.eg.n{background:#eceff3;border-color:var(--line)}
+.eg .big{font-size:20px;font-weight:800}
+.eg ul{margin:6px 0 0 18px;padding:0;font-size:13px}
+#ann{display:none;position:fixed;inset:0;background:#10151c;z-index:50;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#ann.on{display:flex}
+#ann .bar{display:flex;gap:6px;padding:8px;flex-wrap:wrap;background:#1b2430}
+#ann .bar button{flex:1 1 auto;min-height:42px;border:1px solid #556;background:#2a3544;color:#fff;border-radius:8px;font:inherit;font-size:14px;font-weight:600;padding:0 8px}
+#ann .bar button.on{background:#fff;color:#1F3A5F}
+#ann .bar button.col{flex:0 0 42px;border:3px solid #fff0}
+#ann .bar button.col.on{border-color:#fff}
+#ann .cw{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+#ann canvas{max-width:100%;max-height:100%;touch-action:none;background:#000}
 </style>
 </head>
 <body>
@@ -87,7 +103,9 @@ select,input,textarea,button{touch-action:manipulation}
   <div id="bkst" style="font-size:12px;padding:0 0 8px;opacity:.9"></div>
   <nav id="nav"></nav>
 </header>
+<div id="bkbn" style="max-width:760px;margin:0 auto;padding:12px calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))"></div>
 <main id="main"></main>
+<div id="ann"><div class="bar"><button data-t="arrow">➜ Freccia</button><button data-t="circle">◯ Cerchio</button><button data-t="pen">✎ Penna</button><button data-t="text">T Testo</button></div><div class="bar"><button class="col on" data-c="#ff2d2d" style="background:#ff2d2d"></button><button class="col" data-c="#ffd60a" style="background:#ffd60a"></button><button class="col" data-c="#2dff6a" style="background:#2dff6a"></button><button class="col" data-c="#ffffff" style="background:#fff"></button><button data-x="undo">↶ Annulla</button><button data-x="close">✕ Chiudi</button><button data-x="save" style="background:#1a7f43;border-color:#1a7f43">✓ Salva</button></div><div class="cw"><canvas id="anc"></canvas></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
 <input type="file" id="frest" accept=".json,application/json" hidden>
@@ -556,7 +574,7 @@ const EXTRA={
  ver:['Crateri / fori di spillo','Spessore insufficiente sugli spigoli','Segni di mascheratura / ganci visibili','Bolle / sollevamenti','Aloni / macchie','Spessore eccessivo / accumuli','Sovra-cottura (ingiallimento)','Polimerizzazione insufficiente (superficie tenera)','Graffi dopo la verniciatura']
 };
 PH.forEach(p=>p.checks.push(...(EXTRA[p.k]||[])));
-const GEN=['Particolare / descrizione','Codice','Disegno n. / rev.','Stampo n.','Operatore / presenti','Motivo delle prove','Rif. ordine / lotto','Materiale (tipo / qualità)','Spessore nominale [mm]','Spessore misurato [mm]','Lotto / certificato','Strumenti di misura (id. / taratura)'];
+const GEN=['Particolare / descrizione','Codice','Disegno n. / rev.','Stampo n.','Operatore / presenti','Motivo delle prove','Rif. ordine / lotto','Materiale (tipo / qualità)','Spessore nominale [mm]','Spessore misurato [mm]','Lotto / certificato','Strumenti di misura (id. / taratura)','Reparto / linea'];
 const tabsList=()=>[['gen','Generali'],...cyc().map(p=>[p.k,p.n]),['reg','Regolazioni'],['rep','Report']];
 const ESITI=[['ok','OK'],['ri','Con riserva'],['ko','NO']];
 const ESITO_TXT={ok:'OK',ri:'OK con riserva',ko:'NO'};
@@ -568,12 +586,22 @@ const getCz=(d,i)=>{let c=(d.cause||{})[i];c=Array.isArray(c)?c.slice():(c?[Stri
 const czHtml=(k,i,d)=>{ensureIds(d);const lk=((d.links||{})[i])||[];return `<div class="czb">${getCz(d,i).map((v,j)=>`<div class="czr"><span>${j+1}</span><input type="text" placeholder="Ipotesi di causa ${j+1}" value="${esc(v)}" data-a="cz" data-k="${k}" data-i="${i}" data-j="${j}"></div>`).join('')}<button class="btn s" data-a="addcz" data-k="${k}" data-i="${i}">＋ Aggiungi ipotesi</button>
  <div class="lkh">Foto collegate a questo difetto</div>${d.photos.length?`<div class="chips">${d.photos.map((p,j)=>`<button class="pchip ${lk.includes(p.id)?'on':''}" data-a="lnk" data-k="${k}" data-i="${i}" data-pid="${p.id}"><img src="${p.data}" alt=""><span>F${j+1}</span></button>`).join('')}</div>`:'<p class="hint" style="margin:2px 0 6px">Nessuna foto ancora: scattane una qui sotto.</p>'}
  <div class="row"><button class="btn s" data-a="camd" data-k="${k}" data-i="${i}">📷 Scatta foto del difetto</button><button class="btn s" data-a="gald" data-k="${k}" data-i="${i}">🖼 Galleria</button></div></div>`};
+const customNames=(k,d)=>{const a=((R.custom||{})[k]||[]).slice();Object.keys(d.checks||{}).forEach(x=>{if(x.startsWith('c_')&&d.checks[x]&&!a.includes(x.slice(2)))a.push(x.slice(2))});return a};
+const defList=(p,d)=>{const f=[];p.checks.forEach((q,i)=>{if(d.checks[i])f.push([q,getCz(d,i).filter(x=>x.trim()),i])});customNames(p.k,d).forEach(n=>{const key='c_'+n;if(d.checks[key])f.push([n,getCz(d,key).filter(x=>x.trim()),key])});if(d.checks.altro)f.push(['Altri difetti'+(d.altro?': '+d.altro:''),getCz(d,'altro').filter(x=>x.trim()),'altro']);return f};
+const EG_TXT={ok:'OK',ri:'OK CON RISERVA',ko:'NON OK'};
+function summ(){let nk=0,nr=0,nd=0,np=0;const bad=[],defs=[],ph=cyc();
+ ph.forEach(p=>{const d=phData(p);np+=d.photos.length;if(d.esito==='ko')nk++;if(d.esito==='ri')nr++;
+  defList(p,d).forEach(f=>{nd++;defs.push(p.n+': '+f[0])});
+  d.misure.forEach(m=>{const s=stat(m);if(s.ok===false){const n=m.v.filter(x=>x!==''&&isBad(m,x)).length;bad.push(p.n+': '+(m.q||'quota')+' ('+n+(n===1?' pezzo fuori':' pezzi fuori')+')')}})});
+ const auto=(nk||bad.length)?'ko':(nr||nd)?'ri':ph.length?'ok':'';
+ return{nk,nr,nd,np,bad,defs,nph:ph.length,auto,eg:S.esitoGen||auto}}
 const emptyPh=()=>({params:{},checks:{},esito:'',note:'',photos:[],misure:[]});
-const blank=()=>({gen:{data:new Date().toISOString().slice(0,10)},cycle:[],ph:Object.fromEntries(PH.map(p=>[p.k,emptyPh()])),reg:[],extra:[],rel:'',azioni:''});
+const opDef=()=>{try{return JSON.parse(localStorage.getItem('opDef')||'{}')}catch(e){return{}}};
+const blank=()=>({gen:Object.assign({data:new Date().toISOString().slice(0,10)},opDef()),esitoGen:'',cycle:[],ph:Object.fromEntries(PH.map(p=>[p.k,emptyPh()])),reg:[],extra:[],rel:'',azioni:''});
 const cyc=()=>S.cycle.map(k=>PH.find(p=>p.k===k)).filter(Boolean);
 const phData=p=>{const d=S.ph[p.k]||(S.ph[p.k]=emptyPh());return d};
 const hasData=k=>{const d=S.ph[k];return d&&(d.photos.length||d.misure.length||d.esito||d.note||Object.values(d.params).some(Boolean)||Object.values(d.checks).some(Boolean))};
-let S=blank(), tab='gen', R={list:[],cur:0};R.list=[S];
+let S=blank(), tab='gen', R={list:[],cur:0,custom:{},tpl:[]};R.list=[S];
 const MAXC=6;
 const norm=x=>{const o=Object.assign(blank(),x);(o.extra||[]).forEach(p=>{if(!p.id)p.id=uid()});PH.forEach(p=>{o.ph[p.k]=Object.assign(emptyPh(),o.ph[p.k])});if(!Array.isArray(o.cycle))o.cycle=Object.keys(o.ph).filter(hasData);PH.forEach(p=>ensureIds(o.ph[p.k]));return o};
 const DB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('reportStampo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
@@ -610,22 +638,23 @@ function statHtml(m){const s=stat(m);if(!s.n)return'<span class="badge n">nessun
 // ---------- viste ----------
 function photosHtml(key){const list=key==='extra'?S.extra:S.ph[key].photos;
  return `<div class="row"><button class="btn p" data-a="cam" data-k="${key}">📷 Scatta foto</button><button class="btn" data-a="gal" data-k="${key}">🖼 Dalla galleria</button></div>
- <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X':'F'}${i+1} · ${esc(p.t||'')}</span><button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"><select data-a="pz" data-k="${key}" data-i="${i}"><option value="">Pezzo: –</option>${[...Array(10)].map((_,j)=>`<option ${p.pz==='P'+(j+1)?'selected':''}>P${j+1}</option>`).join('')}</select></div></div>`).join('')}</div>`}
+ <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X':'F'}${i+1} · ${esc(p.t||'')}</span><span><button class="btn s" data-a="ann" data-k="${key}" data-i="${i}">✏️ Annota</button> <button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></span></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"><select data-a="pz" data-k="${key}" data-i="${i}"><option value="">Pezzo: –</option>${[...Array(10)].map((_,j)=>`<option ${p.pz==='P'+(j+1)?'selected':''}>P${j+1}</option>`).join('')}</select></div></div>`).join('')}</div>`}
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const tipHidden=()=>{try{return localStorage.getItem('tipHome')==='1'}catch(e){return false}};
 const tipHtml=()=>(isIOS&&!isStandalone()&&!tipHidden())?`<div class="tip"><b>Usala come un'app.</b> Prima di inserire dati: tocca <b>Condividi</b> (il quadrato con la freccia) → <b>Aggiungi alla schermata Home</b>, poi aprila dall'icona. Così Safari non cancella i dati dopo qualche giorno. <b>Attenzione:</b> i dati inseriti in Safari non compaiono nell'icona: scegli uno dei due modi e usa sempre quello.<div style="margin-top:8px"><button class="btn s" data-a="hidetip">Ho capito</button></div></div>`:'';
 function vGen(){const sel=S.cycle;return tipHtml()+`<div class="card"><h2>Componente</h2><label>Codice</label><input type="text" value="${esc(S.gen.f1||'')}" data-a="gen" data-f="f1"><label>Particolare / descrizione</label><input type="text" value="${esc(S.gen.f0||'')}" data-a="gen" data-f="f0"></div>
- <div class="card"><h2>Ciclo di lavoro</h2><p class="hint" style="margin:0 0 6px">Scegli le lavorazioni del componente. Compaiono come schede, nell'ordine in cui le selezioni; puoi cambiarlo con le frecce.</p>${PH.map(p=>`<label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0"><input type="checkbox" ${sel.includes(p.k)?'checked':''} data-a="cyc" data-k="${p.k}"><span>${p.n}</span></label>`).join('')}
+ <div class="card"><h2>Ciclo di lavoro</h2><div style="margin-bottom:10px"><label style="margin-top:0">Modelli di ciclo</label><select id="tplsel"><option value="">${(R.tpl||[]).length?'Scegli un modello…':'Nessun modello salvato'}</option>${(R.tpl||[]).map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('')}</select><div class="row" style="margin-top:6px"><button class="btn s" data-a="tplapply">Applica</button><button class="btn s" data-a="tplsave">Salva ciclo attuale</button><button class="btn s d" data-a="tpldel">Elimina</button></div></div><p class="hint" style="margin:0 0 6px">Scegli le lavorazioni del componente. Compaiono come schede, nell'ordine in cui le selezioni; puoi cambiarlo con le frecce.</p>${PH.map(p=>`<label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0"><input type="checkbox" ${sel.includes(p.k)?'checked':''} data-a="cyc" data-k="${p.k}"><span>${p.n}</span></label>`).join('')}
  ${sel.length?`<h2 style="margin-top:14px">Ordine nel ciclo</h2>${cyc().map((p,i)=>`<div class="chk"><b style="width:22px">${i+1}</b><span style="flex:1">${p.n}</span><button class="btn s" data-a="cup" data-i="${i}" ${i===0?'disabled style="opacity:.3"':''}>▲</button><button class="btn s" data-a="cdown" data-i="${i}" ${i===sel.length-1?'disabled style="opacity:.3"':''}>▼</button></div>`).join('')}`:'<p class="hint">Nessuna lavorazione selezionata.</p>'}</div>
- <div class="card"><h2>Dati generali</h2><label>Data prove</label><input type="date" value="${esc(S.gen.data||'')}" data-a="gen" data-f="data">${GEN.map((g,i)=>i<2?'':`<label>${g}</label><input type="text" value="${esc(S.gen['f'+i]||'')}" data-a="gen" data-f="f${i}">`).join('')}</div>
+ <div class="card"><h2>Dati generali</h2><label>Data prove</label><input type="date" value="${esc(S.gen.data||'')}" data-a="gen" data-f="data">${GEN.map((g,i)=>i<2?'':`<label>${g}</label><input type="text" ${i===5?'list="dlm"':''} value="${esc(S.gen['f'+i]||'')}" data-a="gen" data-f="f${i}">`).join('')}<datalist id="dlm"><option>Prova</option><option>Reclamo cliente</option><option>Verifica periodica</option><option>Collaudo</option><option>Messa a punto</option></datalist></div>
  <div class="card"><h2>Pezzi</h2><p class="hint" style="margin:0">Numera i pezzi P1–P10 con il pennarello e usa la stessa numerazione nelle tre fasi: ogni pezzo resta seguibile dal taglio alla piegatura.</p></div>
  <div class="card"><h2>Backup</h2><div class="row"><button class="btn p" data-a="bkp">💾 Crea backup</button><button class="btn" data-a="rest">📥 Ripristina backup</button></div><p class="hint">Il backup è un file con tutti i dati e le foto. Mandalo a te stesso (mail, Teams) o salvalo nei File.</p></div>
- <div class="card"><button class="btn d" data-a="delcode" style="width:100%;margin-bottom:8px">Elimina questo codice</button><button class="btn d" data-a="reset" style="width:100%">Cancella TUTTO (tutti i codici)</button></div>`}
+ <div class="card"><button class="btn" data-a="dup" style="width:100%;margin-bottom:8px">⧉ Duplica come base per un nuovo codice</button><p class="hint" style="margin:-2px 0 10px">Copia dati generali, ciclo, parametri e quote con tolleranze. Svuota codice, misure, difetti, foto ed esiti.</p><button class="btn d" data-a="delcode" style="width:100%;margin-bottom:8px">Elimina questo codice</button><button class="btn d" data-a="reset" style="width:100%">Cancella TUTTO (tutti i codici)</button></div>`}
 function vPhase(k){const p=PH.find(x=>x.k===k),d=phData(p);
  return `<div class="card"><h2>${cyc().findIndex(x=>x.k===k)+1}. ${p.n} – parametri</h2>${p.params.map((q,i)=>`<label>${q}</label><input type="text" value="${esc(d.params[i]||'')}" data-a="par" data-k="${k}" data-i="${i}">`).join('')}</div>
  <div class="card"><h2>Difetti riscontrati</h2>${p.checks.map((q,i)=>`<div style="border-bottom:1px solid #eef0f3"><label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0;border:0"><input type="checkbox" ${d.checks[i]?'checked':''} data-a="chk" data-k="${k}" data-i="${i}"><span>${q}</span></label>${d.checks[i]?czHtml(k,i,d):''}</div>`).join('')}
- <div><label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0;border:0"><input type="checkbox" ${d.checks.altro?'checked':''} data-a="chk" data-k="${k}" data-i="altro"><span>Altri difetti</span></label>${d.checks.altro?`<input type="text" style="margin:2px 0 8px" placeholder="Descrivi il difetto riscontrato" value="${esc(d.altro||'')}" data-a="altro" data-k="${k}">${czHtml(k,'altro',d)}`:''}</div><p class="hint">Spunta solo i difetti PRESENTI: per ognuno compaiono le righe per le cause e i pulsanti per collegare le foto. Nel report finiscono solo i difetti spuntati.</p></div>
+ ${customNames(k,d).map(n=>{const key='c_'+n;return `<div style="border-bottom:1px solid #eef0f3"><label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0;border:0"><input type="checkbox" ${d.checks[key]?'checked':''} data-a="chk" data-k="${k}" data-i="${esc(key)}"><span>${esc(n)} <i style="color:var(--mut);font-size:12px">(personalizzato)</i></span><button class="btn d s" data-a="cdel" data-k="${k}" data-n="${esc(n)}" style="margin-left:auto">✕</button></label>${d.checks[key]?czHtml(k,key,d):''}</div>`}).join('')}
+ <div><label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0;border:0"><input type="checkbox" ${d.checks.altro?'checked':''} data-a="chk" data-k="${k}" data-i="altro"><span>Altri difetti</span></label>${d.checks.altro?`<input type="text" style="margin:2px 0 8px" placeholder="Descrivi il difetto riscontrato" value="${esc(d.altro||'')}" data-a="altro" data-k="${k}"><button class="btn s" data-a="csave" data-k="${k}" style="margin:0 0 8px">＋ Salva nell'elenco di questa lavorazione</button>${czHtml(k,'altro',d)}`:''}</div><p class="hint">Spunta solo i difetti PRESENTI: per ognuno compaiono le righe per le cause e i pulsanti per collegare le foto. Nel report finiscono solo i difetti spuntati.</p></div>
  <div class="card"><h2>Misure (10 pezzi)</h2><p class="hint" style="margin:0 0 4px">Suggerite: ${p.hint}</p>
  ${d.misure.map((m,i)=>`<div class="mq"><div class="g2"><div style="grid-column:1/3"><label style="margin-top:0">Quota / caratteristica</label><input type="text" value="${esc(m.q)}" data-a="mq" data-k="${k}" data-i="${i}" data-f="q"></div><div><label>Nominale</label><input type="number" step="any" inputmode="decimal" value="${esc(m.nom)}" data-a="mq" data-k="${k}" data-i="${i}" data-f="nom"></div><div><label>Tolleranza ±</label><input type="number" step="any" inputmode="decimal" value="${esc(m.tol)}" data-a="mq" data-k="${k}" data-i="${i}" data-f="tol"></div></div>
  <div class="pz">${m.v.map((x,j)=>`<div><span>P${j+1}</span><input type="number" step="any" inputmode="decimal" value="${esc(x)}" class="${isBad(m,x)?'bad':''}" data-a="mv" data-k="${k}" data-i="${i}" data-j="${j}"></div>`).join('')}</div>
@@ -642,18 +671,20 @@ function vReg(){return `<div class="card"><h2>Registro delle regolazioni</h2><p 
  <button class="btn p" data-a="addrg" style="width:100%;margin-top:10px">＋ Aggiungi regolazione</button></div>`}
 function vRep(){const rows=cyc().map(p=>{const d=phData(p),ms=d.misure.map(stat).filter(s=>s.n&&s.ok!=null);const ko=ms.filter(s=>!s.ok).length;
  return `<tr><td><b>${p.n}</b></td><td>${ms.length}</td><td>${ms.length-ko}/${ko}</td><td>${d.photos.length}</td><td>${d.esito?ESITO_TXT[d.esito]:'–'}</td></tr>`}).join('');
- return `<div class="card"><h2>Riepilogo</h2><table class="sum"><tr><th>Fase</th><th>Quote</th><th>OK/NO</th><th>Foto</th><th>Esito</th></tr>${rows}</table><p class="hint">Foto aggiuntive: ${S.extra.length} · Regolazioni: ${S.reg.length}</p></div>
+ const sm=summ();
+ return `<div class="eg ${sm.eg||'n'}"><div class="big">Esito generale: ${sm.eg?EG_TXT[sm.eg]:'da definire'}</div><div style="font-size:13px;margin-top:2px">${sm.nph} fasi · ${sm.nd} difetti · ${sm.np} foto · ${sm.bad.length} quote fuori tolleranza</div>${sm.bad.length?`<ul>${sm.bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<label>Esito generale (automatico, modificabile)</label><select data-a="eg"><option value="" ${!S.esitoGen?'selected':''}>Automatico</option><option value="ok" ${S.esitoGen==='ok'?'selected':''}>OK</option><option value="ri" ${S.esitoGen==='ri'?'selected':''}>OK con riserva</option><option value="ko" ${S.esitoGen==='ko'?'selected':''}>NON OK</option></select></div>
+ <div class="card"><h2>Riepilogo</h2><table class="sum"><tr><th>Fase</th><th>Quote</th><th>OK/NO</th><th>Foto</th><th>Esito</th></tr>${rows}</table><p class="hint">Foto aggiuntive: ${S.extra.length} · Regolazioni: ${S.reg.length}</p></div>
  <div class="card"><h2>Foto aggiuntive</h2>${photosHtml('extra')}</div>
  <div class="card"><h2>Relazione tra le fasi</h2><textarea data-a="rel" placeholder="Il grezzo influisce sull'imbutitura? L'imbutito sulla piegatura?">${esc(S.rel)}</textarea><label>Azioni correttive</label><textarea data-a="azioni">${esc(S.azioni)}</textarea></div>
  <div class="card"><h2>Genera report (codice selezionato)</h2><div class="row"><button class="btn p" data-a="pdf">📄 Crea PDF</button><button class="btn" data-a="share">📤 Condividi PDF</button></div><div class="row" style="margin-top:8px"><button class="btn" data-a="pdfall">📚 PDF di tutti i codici</button></div><p class="hint">Il PDF include dati, parametri, controlli, tabelle misure, foto con didascalia, regolazioni e riepilogo. Tutto resta sul telefono.</p></div>`}
 function render(){if(!tabsList().some(t=>t[0]===tab))tab='gen';document.getElementById('nav').innerHTML=tabsList().map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}">${n}</button>`).join('');
- const y=window.scrollY;document.getElementById('main').innerHTML=tab==='gen'?vGen():tab==='reg'?vReg():tab==='rep'?vRep():vPhase(tab);window.scrollTo(0,y)}
+ const y=window.scrollY;document.getElementById('main').innerHTML=tab==='gen'?vGen():tab==='reg'?vReg():tab==='rep'?vRep():vPhase(tab);window.scrollTo(0,y);bkBanner()}
 
 // ---------- eventi ----------
 const M=document.getElementById('main');
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('[data-a=tab]');if(b){tab=b.dataset.k;render();window.scrollTo(0,0)}});
 M.addEventListener('input',e=>{const t=e.target,a=t.dataset.a,k=t.dataset.k,i=+t.dataset.i;if(!a)return;
- if(a==='gen'){S.gen[t.dataset.f]=t.value;if(t.dataset.f==='f1')renderCodes()}
+ if(a==='gen'){S.gen[t.dataset.f]=t.value;if(t.dataset.f==='f1')renderCodes();if(t.dataset.f==='f4'||t.dataset.f==='f12'){try{const o=opDef();o[t.dataset.f]=t.value;localStorage.setItem('opDef',JSON.stringify(o))}catch(e){}}}
  else if(a==='par')S.ph[k].params[i]=t.value;
  else if(a==='note')S.ph[k].note=t.value;
  else if(a==='altro')S.ph[k].altro=t.value;
@@ -668,7 +699,8 @@ function refreshMq(k,i){const m=S.ph[k].misure[i];document.getElementById(`st-${
  const card=document.getElementById(`st-${k}-${i}`).closest('.mq');card.querySelectorAll('.pz input').forEach((inp,j)=>inp.classList.toggle('bad',isBad(m,m.v[j])))}
 M.addEventListener('change',e=>{const t=e.target,a=t.dataset.a,k=t.dataset.k,i=+t.dataset.i;
  if(a==='cyc'){if(t.checked){if(!S.cycle.includes(k))S.cycle.push(k)}else{if(hasData(k)&&!confirm('Questa lavorazione contiene dati. Toglierla dal ciclo? I dati restano salvati e riappaiono se la riselezioni.')){t.checked=true;return}S.cycle=S.cycle.filter(x=>x!==k)}save();render()}
- else if(a==='chk'){S.ph[k].checks[t.dataset.i==='altro'?'altro':i]=t.checked;save();render()}
+ else if(a==='chk'){S.ph[k].checks[t.dataset.i]=t.checked;save();render()}
+ else if(a==='eg'){S.esitoGen=t.value;save();render()}
  else if(a==='pz'){(k==='extra'?S.extra:S.ph[k].photos)[i].pz=t.value;save()}});
 M.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k,i=+b.dataset.i;
  if(a==='cam'){target=k;linkIdx=null;fcam.click()}else if(a==='gal'){target=k;linkIdx=null;fgal.click()}
@@ -680,11 +712,20 @@ M.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');
  else if(a==='esito'){S.ph[k].esito=S.ph[k].esito===b.dataset.v?'':b.dataset.v;save();render()}
  else if(a==='addrg'){S.reg.push({fase:(cyc()[0]||{}).n||'',param:'',eff:'',ok:'',foto:''});save();render()}
  else if(a==='delrg'){if(confirm('Eliminare la riga?')){S.reg.splice(i,1);save();render()}}
- else if(a==='reset'){if(confirm('Cancellare TUTTI i codici e le foto?')&&confirm('Sicuro? Non si può annullare.')){R={list:[blank()],cur:0};S=R.list[0];save();tab='gen';render();renderCodes()}}
+ else if(a==='reset'){if(confirm('Cancellare TUTTI i codici e le foto?')&&confirm('Sicuro? Non si può annullare.')){R={list:[blank()],cur:0,custom:R.custom||{},tpl:R.tpl||[]};S=R.list[0];save();tab='gen';render();renderCodes()}}
  else if(a==='delcode'){if(confirm('Eliminare questo codice con tutti i suoi dati e foto?')){R.list.splice(R.cur,1);if(!R.list.length)R.list.push(blank());R.cur=Math.max(0,R.cur-1);S=R.list[R.cur];save();tab='gen';render();renderCodes()}}
  else if(a==='cup'&&i>0){[S.cycle[i-1],S.cycle[i]]=[S.cycle[i],S.cycle[i-1]];save();render()}
  else if(a==='cdown'&&i<S.cycle.length-1){[S.cycle[i+1],S.cycle[i]]=[S.cycle[i],S.cycle[i+1]];save();render()}
  else if(a==='addcz'){const d=S.ph[k];d.cause=d.cause||{};const ix=b.dataset.i;const c=getCz(d,ix);c.push('');d.cause[ix]=c;save();render()}
+
+ else if(a==='csave'){const d=S.ph[k],n=(d.altro||'').trim();if(!n){toast('Scrivi prima il difetto');return}R.custom=R.custom||{};const L=R.custom[k]=R.custom[k]||[];if(!L.includes(n)&&!PH.find(x=>x.k===k).checks.includes(n))L.push(n);const key='c_'+n;d.checks[key]=true;d.cause=d.cause||{};d.cause[key]=getCz(d,'altro');d.links=d.links||{};d.links[key]=(d.links.altro||[]).slice();d.checks.altro=false;d.altro='';delete d.cause.altro;delete d.links.altro;save();render();toast('Difetto aggiunto all\'elenco')}
+ else if(a==='cdel'){const n=b.dataset.n;if(confirm('Togliere «'+n+'» dall\'elenco? Nei codici dove è spuntato resta comunque nel report.')){R.custom[k]=(R.custom[k]||[]).filter(x=>x!==n);save();render()}}
+ else if(a==='ann')openAnn(k,i)
+ else if(a==='tplsave'){const nm=(prompt('Nome del modello di ciclo (es. Laser + imbutitura + piegatura)')||'').trim();if(!nm)return;if(!S.cycle.length){toast('Seleziona prima le lavorazioni');return}R.tpl=R.tpl||[];const ex=R.tpl.find(x=>x.name===nm);if(ex)ex.cycle=S.cycle.slice();else R.tpl.push({name:nm,cycle:S.cycle.slice()});save();render();toast('Modello salvato')}
+ else if(a==='tplapply'){const v=document.getElementById('tplsel').value;const t=(R.tpl||[])[+v];if(!t){toast('Scegli un modello');return}S.cycle=t.cycle.filter(x=>PH.some(p=>p.k===x));save();render();toast('Ciclo applicato')}
+ else if(a==='tpldel'){const v=document.getElementById('tplsel').value;const t=(R.tpl||[])[+v];if(!t)return;if(confirm('Eliminare il modello «'+t.name+'»?')){R.tpl.splice(+v,1);save();render()}}
+ else if(a==='dup'){if(R.list.length>=MAXC){toast('Massimo '+MAXC+' codici');return}const c=JSON.parse(JSON.stringify(S));const n=blank();n.gen=Object.assign({},c.gen,{f1:'',data:new Date().toISOString().slice(0,10)});n.cycle=c.cycle.slice();PH.forEach(p=>{const o=c.ph[p.k],q=n.ph[p.k];q.params=Object.assign({},o.params);q.misure=o.misure.map(m=>({q:m.q,nom:m.nom,tol:m.tol,v:Array(10).fill('')}))});R.list.push(n);R.cur=R.list.length-1;S=n;tab='gen';save();render();renderCodes();window.scrollTo(0,0);toast('Copia creata: inserisci il nuovo codice')}
+ else if(a==='bkpnow'){doBackup()}
  else if(a==='hidetip'){try{localStorage.setItem('tipHome','1')}catch(e){}render()}
  else if(a==='bkp')doBackup();else if(a==='rest')frest.click();
  else if(a==='pdf'){const f=await makePdf();if(f)downloadFile(f)}
@@ -709,9 +750,13 @@ async function makePdfCur(){toast('Creo il PDF…');await new Promise(r=>setTime
  // intestazione
  doc.setFillColor(...acc);doc.rect(0,0,PW,24,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('Report di controllo del ciclo di lavoro',MG,12);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(fix('Bertazzoni S.p.A. - ciclo: '+(cyc().map(p=>p.n.toLowerCase()).join(', ')||'-')),MG,19);y=31;
  H2('Dati generali');const gp=[['Data prove',(S.gen.data||'').split('-').reverse().join('/')],...GEN.map((g,i)=>[g,S.gen['f'+i]||''])];kv(gp);
+ {const sm=summ(),col=sm.eg==='ok'?[26,127,67]:sm.eg==='ko'?[179,38,30]:sm.eg==='ri'?[138,90,0]:[110,110,110],bg=sm.eg==='ok'?[223,243,230]:sm.eg==='ko'?[253,232,230]:sm.eg==='ri'?[255,243,214]:[236,239,243];
+  const lines=[];lines.push(sm.nph+' fasi - '+sm.nd+' difetti riscontrati - '+sm.np+' foto - '+sm.bad.length+' quote fuori tolleranza');
+  const L1=txt(lines[0],CW-6,{s:9}),Lb=sm.bad.length?txt('Fuori tolleranza: '+sm.bad.join('; '),CW-6,{s:8.5}):[],Ld=sm.defs.length?txt('Difetti: '+sm.defs.join('; '),CW-6,{s:8.5}):[];
+  const h=12+(L1.length+Lb.length+Ld.length)*3.9+2;need(h);doc.setFillColor(...bg);doc.setDrawColor(...col);doc.setLineWidth(.6);doc.rect(MG,y,CW,h,'FD');doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...col);doc.text('ESITO GENERALE: '+(sm.eg?EG_TXT[sm.eg]:'da definire'),MG+3,y+7);let yy=y+12;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(30);doc.text(L1,MG+3,yy);yy+=L1.length*3.9;doc.setFontSize(8.5);if(Lb.length){doc.setTextColor(179,38,30);doc.text(Lb,MG+3,yy);yy+=Lb.length*3.9}if(Ld.length){doc.setTextColor(30);doc.text(Ld,MG+3,yy)}y+=h+3}
  cyc().forEach((p,pi)=>{const d=phData(p);doc.addPage();y=MG;H1((pi+1)+'. '+p.n);
   H2('Parametri');kv(p.params.map((q,i)=>[q,d.params[i]||'']));
-  {const found=[];p.checks.forEach((q,i)=>{if(d.checks[i])found.push([q,getCz(d,i).filter(x=>x.trim()),i])});if(d.checks.altro)found.push(['Altri difetti'+(d.altro?': '+d.altro:''),getCz(d,'altro').filter(x=>x.trim()),'altro']);
+  {const found=defList(p,d);
    H2('Difetti riscontrati');
    if(!found.length){doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(110);doc.text('Nessun difetto riscontrato.',MG,y+3);y+=7}
    found.forEach(([q,c,key])=>{const l1=txt(q,CW-4,{b:1,s:9}),ls=(c.length?c:['Cause non indicate']).map((x,j)=>txt((c.length?(j+1)+') ':'')+x,CW-10,{s:8.5}));const hh=ls.reduce((a,l)=>a+l.length*3.8,0);need(l1.length*4+hh+4);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(0);doc.text(l1,MG+2,y+3.5);y+=l1.length*4;doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(c.length?40:130);ls.forEach(l=>{doc.text(l,MG+6,y+3);y+=l.length*3.8});y+=1.5;
@@ -758,6 +803,30 @@ async function makePdfCur(){toast('Creo il PDF…');await new Promise(r=>setTime
 }
 
 
+// ---------- annotazioni foto ----------
+const anc=document.getElementById('anc');let AN=null;
+function annDraw(prev){const c=anc,x=c.getContext('2d'),p=AN.p;x.drawImage(AN.im,0,0,c.width,c.height);const lw=Math.max(4,Math.round(c.width/170));x.lineCap='round';x.lineJoin='round';
+ [...AN.sh,...(prev?[prev]:[])].forEach(s=>{x.strokeStyle=s.col;x.fillStyle=s.col;x.lineWidth=lw;
+  if(s.t==='arrow'){const[a,b]=[s.a,s.b],ang=Math.atan2(b[1]-a[1],b[0]-a[0]),hl=lw*5;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(b[0]-hl*Math.cos(ang-.45),b[1]-hl*Math.sin(ang-.45));x.lineTo(b[0]-hl*Math.cos(ang+.45),b[1]-hl*Math.sin(ang+.45));x.closePath();x.fill()}
+  else if(s.t==='circle'){x.beginPath();x.arc(s.a[0],s.a[1],Math.max(2,s.r),0,7);x.stroke()}
+  else if(s.t==='pen'){x.beginPath();s.pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}
+  else if(s.t==='text'){const fs=Math.round(c.width/22);x.font='bold '+fs+'px -apple-system,Arial,sans-serif';x.lineWidth=fs/6;x.strokeStyle=s.col==='#ffffff'?'#000':'#fff';x.strokeText(s.txt,s.a[0],s.a[1]);x.fillText(s.txt,s.a[0],s.a[1])}})}
+function openAnn(k,i){const L=k==='extra'?S.extra:S.ph[k].photos,p=L[i];if(!p)return;const im=new Image();im.onload=()=>{AN={p,im,sh:[],col:'#ff2d2d',tool:'arrow',cur:null};anc.width=im.naturalWidth||p.w;anc.height=im.naturalHeight||p.h;annUI();annDraw();document.getElementById('ann').classList.add('on')};im.src=p.data}
+function annUI(){document.querySelectorAll('#ann [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===AN.tool));document.querySelectorAll('#ann [data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===AN.col))}
+const annPos=e=>{const r=anc.getBoundingClientRect();return[(e.clientX-r.left)*anc.width/r.width,(e.clientY-r.top)*anc.height/r.height]};
+anc.addEventListener('pointerdown',e=>{if(!AN)return;e.preventDefault();anc.setPointerCapture(e.pointerId);const q=annPos(e);AN.cur={t:AN.tool,col:AN.col,a:q,b:q,r:0,pts:[q],moved:false}});
+anc.addEventListener('pointermove',e=>{if(!AN||!AN.cur)return;e.preventDefault();const q=annPos(e),s=AN.cur;s.b=q;s.moved=true;if(s.t==='circle')s.r=Math.hypot(q[0]-s.a[0],q[1]-s.a[1]);if(s.t==='pen')s.pts.push(q);if(s.t!=='text')annDraw(s)});
+anc.addEventListener('pointerup',e=>{if(!AN||!AN.cur)return;const s=AN.cur;AN.cur=null;if(s.t==='text'){const t=(prompt('Testo da scrivere sulla foto')||'').trim();if(t){s.txt=t;AN.sh.push(s)}}else if(s.moved&&(s.t==='pen'||Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1])>8))AN.sh.push(s);annDraw()});
+document.getElementById('ann').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!AN)return;if(b.dataset.t){AN.tool=b.dataset.t;annUI()}else if(b.dataset.c){AN.col=b.dataset.c;annUI()}else if(b.dataset.x==='undo'){AN.sh.pop();annDraw()}else if(b.dataset.x==='close'){if(!AN.sh.length||confirm('Chiudere senza salvare le annotazioni?')){AN=null;document.getElementById('ann').classList.remove('on')}}else if(b.dataset.x==='save'){if(AN.sh.length){annDraw();AN.p.data=anc.toDataURL('image/jpeg',.82);AN.p.ann=(AN.p.ann||0)+AN.sh.length;save()}AN=null;document.getElementById('ann').classList.remove('on');render();toast('Foto annotata')}});
+
+// ---------- promemoria backup ----------
+let lastChg=0,snooze=0;
+function bkBanner(){const e=document.getElementById('bkbn');if(!e)return;const now=Date.now();let any=false;R.list.forEach(c=>{if(c.cycle.length&&(c.extra.length||PH.some(p=>{const d=c.ph[p.k];return d&&(d.photos.length||d.misure.length||Object.values(d.checks).some(Boolean))})))any=true});
+ const need=any&&lastChg>lastBk&&(now-Math.max(lastBk,0))>30*60000&&now>snooze;
+ e.innerHTML=need?`<div class="bn"><b>Backup consigliato.</b> ${lastBk?'Ci sono modifiche dopo l\'ultimo backup ('+Math.round((now-lastBk)/60000)+' min fa).':'Hai dati e foto ma nessun backup.'} I dati sono solo su questo telefono.<div class="row" style="margin-top:8px"><button class="btn p s" data-a="bkpnow">💾 Crea backup ora</button><button class="btn s" data-a="bksnz">Più tardi (1 ora)</button></div></div>`:''}
+document.getElementById('bkbn').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;if(b.dataset.a==='bkpnow')doBackup().then(bkBanner);else if(b.dataset.a==='bksnz'){snooze=Date.now()+3600000;bkBanner()}});
+setInterval(bkBanner,60000);
+
 // ---------- codici ----------
 const codeLabel=(c,i)=>(i+1)+'. '+((c.gen.f1||'').trim()||'(senza codice)');
 function renderCodes(){const sel=document.getElementById('cs');sel.innerHTML=R.list.map((c,i)=>`<option value="${i}" ${i===R.cur?'selected':''}>${esc(codeLabel(c,i))}</option>`).join('');document.getElementById('cadd').disabled=R.list.length>=MAXC;document.getElementById('cadd').style.opacity=R.list.length>=MAXC?.4:1}
@@ -765,7 +834,7 @@ document.getElementById('cs').onchange=e=>{R.cur=+e.target.value;S=R.list[R.cur]
 document.getElementById('cadd').onclick=()=>{if(R.list.length>=MAXC)return;R.list.push(blank());R.cur=R.list.length-1;S=R.list[R.cur];tab='gen';save();render();renderCodes();window.scrollTo(0,0);toast('Nuovo codice '+R.list.length+' di '+MAXC)};
 // ---------- backup ----------
 let lastBk=0,dirtyAt=0;
-const _save=save;save=function(){if(!dirtyAt)dirtyAt=Date.now();_save()};
+const _save=save;save=function(){if(!dirtyAt)dirtyAt=Date.now();lastChg=Date.now();DB.set('lastChg',lastChg);_save()};
 function bkStatus(){const e=document.getElementById('bkst');if(!e)return;const now=Date.now();
  if(!lastBk){e.textContent=dirtyAt?'⚠ Nessun backup ancora: tocca 💾 Backup':'Nessun backup';e.style.color=dirtyAt?'#ffd27a':'';return}
  const m=Math.floor((now-lastBk)/60000);const old=dirtyAt&&dirtyAt>lastBk&&(now-lastBk)>5*60000;
@@ -774,15 +843,15 @@ setInterval(bkStatus,15000);
 async function doBackup(){const nm=(S.gen.f1||S.gen.f0||'stampo').replace(/[^\w\-]+/g,'_').slice(0,30);const d=new Date();const ts=d.toISOString().slice(0,16).replace(/[-:T]/g,'');
  const f=new File([JSON.stringify({v:2,saved:d.toISOString(),root:R})],`Backup_report_${R.list.length}codici_${ts}.json`,{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name})}else downloadFile(f)}catch(e){if(e.name==='AbortError')return;downloadFile(f)}
- lastBk=Date.now();await DB.set('lastBk',lastBk);bkStatus();toast('Backup creato')}
+ lastBk=Date.now();await DB.set('lastBk',lastBk);bkStatus();bkBanner();toast('Backup creato')}
 document.getElementById('bk').onclick=doBackup;
-frest.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());let r;if(j.root&&j.root.list)r={list:j.root.list.map(norm).slice(0,MAXC),cur:0};else if(j.state&&j.state.ph)r={list:[norm(j.state)],cur:0};else throw 0;if(!r.list.length)throw 0;if(!confirm('Ripristinare il backup ('+r.list.length+' codici)? I dati attuali verranno sostituiti.'))return;R=r;S=R.list[0];await DB.set('state',R);tab='gen';render();renderCodes();toast('Backup ripristinato')}catch(x){toast('File di backup non valido')}};
+frest.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());let r;if(j.root&&j.root.list)r={list:j.root.list.map(norm).slice(0,MAXC),cur:0,custom:j.root.custom||{},tpl:j.root.tpl||[]};else if(j.state&&j.state.ph)r={list:[norm(j.state)],cur:0};else throw 0;if(!r.list.length)throw 0;if(!confirm('Ripristinare il backup ('+r.list.length+' codici)? I dati attuali verranno sostituiti.'))return;R=r;S=R.list[0];await DB.set('state',R);tab='gen';render();renderCodes();toast('Backup ripristinato')}catch(x){toast('File di backup non valido')}};
 
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(tmr);DB.set('state',R)}});
 // ---------- avvio ----------
-(async()=>{const s=await DB.get('state');if(s&&s.list&&s.list.length){R={list:s.list.map(norm).slice(0,MAXC),cur:Math.min(s.cur||0,s.list.length-1)}}else if(s&&s.ph){R={list:[norm(s)],cur:0}}else{R={list:[S],cur:0}}
+(async()=>{const s=await DB.get('state');if(s&&s.list&&s.list.length){R={list:s.list.map(norm).slice(0,MAXC),cur:Math.min(s.cur||0,s.list.length-1),custom:s.custom||{},tpl:s.tpl||[]}}else if(s&&s.ph){R={list:[norm(s)],cur:0,custom:{},tpl:[]}}else{R={list:[S],cur:0,custom:{},tpl:[]}}
  S=R.list[R.cur];
- lastBk=(await DB.get('lastBk'))||0;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();render();renderCodes();bkStatus()})();
+ lastBk=(await DB.get('lastBk'))||0;lastChg=(await DB.get('lastChg'))||0;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();render();renderCodes();bkStatus()})();
 </script>
 </body>
 </html>
