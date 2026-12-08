@@ -117,6 +117,7 @@ select,input,textarea,button{touch-action:manipulation}
 <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
 <input type="file" id="frest" accept=".json,application/json" hidden>
 <input type="file" id="fgal" accept="image/*" multiple hidden>
+<input type="file" id="fpdf" accept="application/pdf,.pdf" hidden>
 
 <script>/** @license
  *
@@ -633,6 +634,7 @@ async function addFiles(files){if(!files.length||!target)return;if(target==='dwg
  linkIdx=null;save();render();toast(files.length+' foto aggiunta/e')}
 fcam.onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 fgal.onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+fpdf.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadPdfDrawing(f)};
 
 // ---------- misure ----------
 const fl=x=>{const f=parseFloat(String(x??'').replace(',','.'));return isNaN(f)?NaN:f};
@@ -662,12 +664,12 @@ let dsel='';let OC=[],ocrBusy=false;
 function drwCard(){const d=S.dwg;const qs=[];const seen=new Set();allQ().forEach(m=>{const l=String(m.l||'').toUpperCase();if(l&&!seen.has(l)){seen.add(l);qs.push(m)}});
  if(!dsel||!seen.has(dsel))dsel=qs.length?String(qs[0].l).toUpperCase():'';
  const imp=`<label>Importa quote (incolla il testo)</label><textarea id="qtxt" placeholder="A; Diametro foro; 10; +0.1/-0.05&#10;B; Distanza fori; 45; ±0.2; piegatura" style="min-height:90px"></textarea><div class="row" style="margin-top:6px"><button class="btn s" data-a="qimp">⬇ Importa quote</button></div><p class="hint">Una quota per riga: lettera; descrizione; nominale; tolleranza; (lavorazione, facoltativa). Tolleranza: ±0.2 oppure +0.1/-0.05. Le quote vanno nella lavorazione indicata, altrimenti nella prima del ciclo.</p>`;
- if(!d)return `<div class="card"><h2>Disegno del componente</h2><p class="hint" style="margin:0 0 8px">Carica una foto o uno screenshot del disegno: poi segni le lettere delle quote direttamente sull'immagine.</p><div class="row"><button class="btn p" data-a="cam" data-k="dwg">📷 Foto del disegno</button><button class="btn" data-a="gal" data-k="dwg">🖼 Dalla galleria</button></div>${imp}</div>`;
+ if(!d)return `<div class="card"><h2>Disegno del componente</h2><p class="hint" style="margin:0 0 8px">Meglio il PDF vettoriale: i valori vengono letti dal testo del PDF, senza errori di lettura. In alternativa foto o screenshot. Poi le lettere si segnano direttamente sul disegno.</p><div class="row"><button class="btn p" data-a="pdfdw" style="flex:1 1 100%">📄 Carica il PDF del disegno</button><button class="btn" data-a="cam" data-k="dwg">📷 Foto del disegno</button><button class="btn" data-a="gal" data-k="dwg">🖼 Immagine</button></div>${imp}</div>`;
  return `<div class="card"><h2>Disegno del componente</h2><label style="margin-top:0">Lettera da posizionare</label><select data-a="dsel">${qs.length?qs.map(m=>{const l=String(m.l).toUpperCase();const placed=(d.marks||[]).some(x=>x.l===l);return `<option value="${esc(l)}" ${l===dsel?'selected':''}>${esc(l)} - ${esc(m.q||'quota')}${placed?' ✓':''}</option>`}).join(''):'<option value="">Nessuna quota ancora</option>'}</select>
  <p class="hint" style="margin:4px 0 6px">Rilevamento automatico: controlla sempre i valori (il simbolo Ø può essere letto come 2 o 0). Per mettere a mano una lettera: scegli la lettera, poi tocca il punto sul disegno. Toccando di nuovo sposti il segno.</p>
  <div class="row" style="margin:0 0 8px"><button class="btn p" data-a="ocr" style="flex:1 1 100%">🔍 Rileva quote dal disegno</button></div><div id="ocst" class="hint" style="margin:0 0 6px">${OC.length?OC.filter(c=>!c.used).length+' valori rilevati (riquadri blu): tocca quelli che sono quote.':''}</div>
  <div class="dw"><img class="dwimg" src="${d.data}" alt="">${OC.map((c,ix)=>`<span class="oc ${c.used?'used':''}" data-ix="${ix}" style="left:${c.x0*100}%;top:${c.y0*100}%;width:${(c.x1-c.x0)*100}%;height:${(c.y1-c.y0)*100}%"><i>${esc(c.raw||'')}</i></span>`).join('')}${(d.marks||[]).map(x=>`<span class="dm ${x.l===dsel?'on':''}" style="left:${x.x*100}%;top:${x.y*100}%">${esc(x.l)}</span>`).join('')}</div>
- <div class="row" style="margin-top:8px"><button class="btn s" data-a="dunmark">Togli il segno della lettera</button><button class="btn s" data-a="cam" data-k="dwg">Sostituisci disegno</button><button class="btn s d" data-a="ddel">Elimina disegno</button></div>${imp}</div>`}
+ <div class="row" style="margin-top:8px"><button class="btn s" data-a="dunmark">Togli il segno della lettera</button><button class="btn s" data-a="pdfdw">Cambia con PDF</button><button class="btn s" data-a="cam" data-k="dwg">Cambia con foto</button><button class="btn s d" data-a="ddel">Elimina disegno</button></div>${imp}</div>`}
 function vGen(){const sel=S.cycle;return tipHtml()+`<div class="card"><h2>Componente</h2><label>Codice</label><input type="text" value="${esc(S.gen.f1||'')}" data-a="gen" data-f="f1"><label>Particolare / descrizione</label><input type="text" value="${esc(S.gen.f0||'')}" data-a="gen" data-f="f0"></div>
  ${drwCard()}
  <div class="card"><h2>Ciclo di lavoro</h2><div style="margin-bottom:10px"><label style="margin-top:0">Modelli di ciclo</label><select id="tplsel"><option value="">${(R.tpl||[]).length?'Scegli un modello…':'Nessun modello salvato'}</option>${(R.tpl||[]).map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('')}</select><div class="row" style="margin-top:6px"><button class="btn s" data-a="tplapply">Applica</button><button class="btn s" data-a="tplsave">Salva ciclo attuale</button><button class="btn s d" data-a="tpldel">Elimina</button></div></div><p class="hint" style="margin:0 0 6px">Scegli le lavorazioni del componente. Compaiono come schede, nell'ordine in cui le selezioni; puoi cambiarlo con le frecce.</p>${PH.map(p=>`<label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0"><input type="checkbox" ${sel.includes(p.k)?'checked':''} data-a="cyc" data-k="${p.k}"><span>${p.n}</span></label>`).join('')}
@@ -707,31 +709,55 @@ function vRep(){const rows=cyc().map(p=>{const d=phData(p),ms=d.misure.map(stat)
 function render(){if(!tabsList().some(t=>t[0]===tab))tab='gen';document.getElementById('nav').innerHTML=tabsList().map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}">${n}</button>`).join('');
  const y=window.scrollY;document.getElementById('main').innerHTML=tab==='gen'?vGen():tab==='reg'?vReg():tab==='rep'?vRep():vPhase(tab);window.scrollTo(0,y);bkBanner()}
 
-function loadScript(src){return new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('script'));document.head.appendChild(sc)})}
+function loadScript(src,g){return new Promise((res,rej)=>{if(g&&window[g])return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('script '+src));document.head.appendChild(sc)})}
 function fixWord(w){const sy=(w.symbols||[]).filter(x=>x.text&&x.text.trim());let t=(w.text||'').trim();if(!sy.length||t.length<2)return t;
  const f=sy[0],ft=f.text,fw=f.bbox.x1-f.bbox.x0,fh=f.bbox.y1-f.bbox.y0;let isO='@©QOØøØ⌀∅('.includes(ft);
  if(!isO&&/[0-9]/.test(ft)){const grp=[];for(let i=1;i<sy.length&&/[0-9.]/.test(sy[i].text);i++)if(/[0234-9]/.test(sy[i].text))grp.push(sy[i]);
   if(grp.length){const ws=grp.map(x=>x.bbox.x1-x.bbox.x0).sort((a,b)=>a-b),hs=grp.map(x=>x.bbox.y1-x.bbox.y0).sort((a,b)=>a-b);const rw=ws[Math.floor(ws.length/2)],rh=hs[Math.floor(hs.length/2)];if(fw>=1.18*rw&&Math.abs(fh-rh)<=.22*rh)isO=true}}
  if(isO){const i=t.indexOf(ft);return 'Ø'+(i>=0?t.slice(i+ft.length):t.slice(1))}return t}
 function lineTxt(l){return(l.words&&l.words.length?l.words.map(fixWord).join(' '):String(l.text||'')).trim()}
+function classify(ws,rot,W,H,out){const noms=[],tl=[];
+ ws.forEach(q=>{const t=q.t;if(t==='0'||/^[+\-±]\d+(\.\d+)?°?$/.test(t)||/^[+\-]?\d+(\.\d+)?\/[+\-]?\d+(\.\d+)?$/.test(t))tl.push({...q,t:t.replace('°','')});else if(q.c>=20&&/^(Ø|R)?\d{1,4}(\.\d{1,3})?°?$/.test(t)&&parseFloat(t.replace(/[^\d.]/g,''))>0)noms.push({...q,tol:[]})});
+ tl.forEach(tw=>{let best=null,bd=1e9;noms.forEach(n=>{const lh=n.b.y1-n.b.y0,dx=tw.b.x0-n.b.x1,dy=((tw.b.y0+tw.b.y1)-(n.b.y0+n.b.y1))/2;if(dx>-lh*.6&&dx<lh*7&&Math.abs(dy)<lh*1.7){const d=Math.hypot(dx,dy*1.5);if(d<bd){bd=d;best=n}}});if(best)best.tol.push(tw)});
+ noms.forEach(n=>{n.tol.sort((p,q)=>p.b.y0-q.b.y0);const tk=[];n.tol.forEach(q=>q.t.split('/').forEach(z=>tk.push(z)));const[tp,tm]=tolFrom(tk.slice(0,2),true);const num=n.t.replace(/[^\d.]/g,'');let{x0,y0,x1,y1}=n.b;n.tol.forEach(q=>{x0=Math.min(x0,q.b.x0);y0=Math.min(y0,q.b.y0);x1=Math.max(x1,q.b.x1);y1=Math.max(y1,q.b.y1)});
+  if(rot){[x0,y0,x1,y1]=[y0,H-x1,y1,H-x0]}
+  out.push({nom:num,tp,tm,q:n.t.replace('°',''),raw:n.t+(n.tol.length?' '+n.tol.map(q=>q.t).join(' '):''),conf:n.c,x0:x0/W,y0:y0/H,x1:x1/W,y1:y1/H})})}
+const normTok=t=>t.replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/\s+/g,'').replace(/\+?[£*]/,'±');
+function pdfClassify(txt,W,H,out){
+ [0,90].forEach(rot=>{const ws=[];
+  txt.filter(it=>(it.a||0)===rot).forEach(it=>{let str=String(it.s).replace(/%%[cC]/g,'Ø').replace(/[⌀∅ø]/g,'Ø');const L=str.length||1;const bx0=it.x0*W,bx1=it.x1*W,by0=it.y0*H,by1=it.y1*H;let m,re=/\S+/g;
+   while((m=re.exec(str))){let t=m[0];if(/^[^\w+\-±.,°\/()ØR]\d/.test(t))t='Ø'+t.slice(1);const f0=m.index/L,f1=(m.index+t.length)/L;let b;
+    if(rot===0)b={x0:bx0+f0*(bx1-bx0),x1:bx0+f1*(bx1-bx0),y0:by0,y1:by1};else{const ya=by1-f0*(by1-by0),yb=by1-f1*(by1-by0);b={x0:bx0,x1:bx1,y0:yb,y1:ya}}
+    if(rot){b={x0:H-b.y1,x1:H-b.y0,y0:b.x0,y1:b.x1}}
+    ws.push({t:normTok(t),b,c:100})}});
+  ws.filter(q=>q.t==='Ø').forEach(o=>{const lh=o.b.y1-o.b.y0;const n=ws.find(q=>q!==o&&/^\d/.test(q.t)&&Math.abs((q.b.y0+q.b.y1)/2-(o.b.y0+o.b.y1)/2)<lh*.8&&q.b.x0-o.b.x1>-lh*.5&&q.b.x0-o.b.x1<lh*1.2);if(n){n.t='Ø'+n.t;o.t=''}});
+  classify(ws.filter(q=>q.t),rot,W,H,out)})}
 async function detectQuote(){if(ocrBusy||!S.dwg)return;ocrBusy=true;const st=()=>document.getElementById('ocst');const say=x=>{const e=st();if(e)e.textContent=x};let w;
- try{say('Carico il lettore del disegno (la prima volta richiede qualche secondo)…');await loadScript('ocr/tesseract.min.js');
-  w=await Tesseract.createWorker('eng',1,{workerPath:'ocr/worker.min.js',corePath:'ocr',langPath:'ocr/lang',gzip:true,workerBlobURL:false,logger:m=>{if(m.status==='recognizing text')say('Leggo il disegno… '+Math.round((m.progress||0)*100)+'%')}});
-  await w.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
-  const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=S.dwg.data});const W=im.naturalWidth,H=im.naturalHeight;const out=[];
-  for(const rot of[0,90]){const c=document.createElement('canvas');c.width=rot?H:W;c.height=rot?W:H;const x=c.getContext('2d');if(rot){x.translate(H,0);x.rotate(Math.PI/2)}x.drawImage(im,0,0);
-   say('Leggo il disegno'+(rot?' (testo verticale)':'')+'…');const r=await w.recognize(c);
-   const ws=(r.data.words||[]).filter(q=>(q.confidence||0)>=20).map(q=>({t:fixWord(q).replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/\s+/g,'').replace(/\+?[£*]/,'±'),b:q.bbox,c:q.confidence}));
-   const noms=[],tl=[];ws.forEach(q=>{const t=q.t;if(t==='0'||/^[+\-±]\d+(\.\d+)?°?$/.test(t)||/^[+\-]?\d+(\.\d+)?\/[+\-]?\d+(\.\d+)?$/.test(t))tl.push({...q,t:t.replace('°','')});else if(q.c>=20&&/^(Ø|R)?\d{1,4}(\.\d{1,3})?°?$/.test(t)&&parseFloat(t.replace(/[^\d.]/g,''))>0)noms.push({...q,tol:[]})});
-   tl.forEach(tw=>{let best=null,bd=1e9;noms.forEach(n=>{const lh=n.b.y1-n.b.y0,dx=tw.b.x0-n.b.x1,dy=((tw.b.y0+tw.b.y1)-(n.b.y0+n.b.y1))/2;if(dx>-lh*.6&&dx<lh*7&&Math.abs(dy)<lh*1.7){const d=Math.hypot(dx,dy*1.5);if(d<bd){bd=d;best=n}}});if(best)best.tol.push(tw)});
-   noms.forEach(n=>{n.tol.sort((p,q)=>p.b.y0-q.b.y0);const tk=[];n.tol.forEach(q=>q.t.split('/').forEach(z=>tk.push(z)));const[tp,tm]=tolFrom(tk.slice(0,2),true);const num=n.t.replace(/[^\d.]/g,'');let{x0,y0,x1,y1}=n.b;n.tol.forEach(q=>{x0=Math.min(x0,q.b.x0);y0=Math.min(y0,q.b.y0);x1=Math.max(x1,q.b.x1);y1=Math.max(y1,q.b.y1)});
-    if(rot){[x0,y0,x1,y1]=[y0,H-x1,y1,H-x0]}
-    out.push({nom:num,tp,tm,q:n.t.replace('°',''),raw:n.t+(n.tol.length?' '+n.tol.map(q=>q.t).join(' '):''),conf:n.c,x0:x0/W,y0:y0/H,x1:x1/W,y1:y1/H})})}
+ try{const out=[],W=S.dwg.w,H=S.dwg.h,txt=S.dwg.txt||[];let src='';
+  if(txt.filter(t=>/\d/.test(t.s)).length>=4){src='testo del PDF';pdfClassify(txt,W,H,out)}
+  if(!out.length){src='lettura dell\'immagine';
+   say('Carico il lettore del disegno (la prima volta richiede qualche secondo)…');await loadScript('ocr/tesseract.min.js','Tesseract');
+   w=await Tesseract.createWorker('eng',1,{workerPath:'ocr/worker.min.js',corePath:'ocr',langPath:'ocr/lang',gzip:true,workerBlobURL:false,logger:m=>{if(m.status==='recognizing text')say('Leggo il disegno… '+Math.round((m.progress||0)*100)+'%')}});
+   await w.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
+   const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=S.dwg.data});
+   for(const rot of[0,90]){const c=document.createElement('canvas');c.width=rot?H:W;c.height=rot?W:H;const x=c.getContext('2d');if(rot){x.translate(H,0);x.rotate(Math.PI/2)}x.drawImage(im,0,0);
+    say('Leggo il disegno'+(rot?' (testo verticale)':'')+'…');const r=await w.recognize(c);
+    const ws=(r.data.words||[]).filter(q=>(q.confidence||0)>=20).map(q=>({t:normTok(fixWord(q)),b:q.bbox,c:q.confidence}));classify(ws,rot,W,H,out)}}
   const keep=[];out.sort((a,b)=>b.conf-a.conf).forEach(c=>{const dup=keep.some(k=>{const ox=Math.max(0,Math.min(k.x1,c.x1)-Math.max(k.x0,c.x0)),oy=Math.max(0,Math.min(k.y1,c.y1)-Math.max(k.y0,c.y0));return ox*oy>.4*Math.min((k.x1-k.x0)*(k.y1-k.y0),(c.x1-c.x0)*(c.y1-c.y0))});if(!dup)keep.push(c)});
   const pad=.004;OC=keep.map(c=>({...c,x0:Math.max(0,c.x0-pad),y0:Math.max(0,c.y0-pad),x1:Math.min(1,c.x1+pad),y1:Math.min(1,c.y1+pad),used:false}));
-  render();toast(OC.length?OC.length+' valori rilevati':'Nessun valore riconosciuto: usa «Importa quote»')}
- catch(e){say('Lettura non riuscita ('+(e&&e.message||e)+'). Serve connessione. Puoi usare «Importa quote».');toast('Lettura non riuscita')}
+  render();toast(OC.length?OC.length+' valori rilevati ('+src+')':'Nessun valore riconosciuto: usa «Importa quote»')}
+ catch(e){say('Lettura non riuscita ('+(e&&e.message||e)+'). Puoi usare «Importa quote».');toast('Lettura non riuscita')}
  finally{try{if(w)await w.terminate()}catch(e){}ocrBusy=false}}
+async function loadPdfDrawing(file){toast('Apro il PDF…');try{await loadScript('ocr/pdf.min.js','pdfjsLib');pdfjsLib.GlobalWorkerOptions.workerSrc='ocr/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pg=await pdf.getPage(1);const v1=pg.getViewport({scale:1});const sc=2600/Math.max(v1.width,v1.height);const vp=pg.getViewport({scale:sc});
+ const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:cx,viewport:vp}).promise;
+ const tc=await pg.getTextContent(),items=[],r4=v=>Math.round(v*1e4)/1e4;
+ tc.items.forEach(it=>{if(!it.str||!it.str.trim())return;const m=pdfjsLib.Util.transform(vp.transform,it.transform),dl=Math.hypot(m[0],m[1])||1,ang=Math.atan2(m[1],m[0]);const a=Math.abs(ang)<.2?0:Math.abs(ang+Math.PI/2)<.2?90:-1;if(a<0)return;
+  const wd=it.width*sc,ux=m[0]/dl*wd,uy=m[1]/dl*wd,px=m[2],py=m[3];const xs=[m[4],m[4]+ux,m[4]+px,m[4]+ux+px],ys=[m[5],m[5]+uy,m[5]+py,m[5]+uy+py];
+  items.push({s:it.str,x0:r4(Math.min(...xs)/c.width),x1:r4(Math.max(...xs)/c.width),y0:r4(Math.min(...ys)/c.height),y1:r4(Math.max(...ys)/c.height),a})});
+ S.dwg={data:c.toDataURL('image/jpeg',.85),w:c.width,h:c.height,marks:[],txt:items.slice(0,6000)};OC=[];save();render();
+ toast(pdf.numPages>1?'PDF caricato (pagina 1 di '+pdf.numPages+')':'PDF caricato: '+items.filter(i=>/\d/.test(i.s)).length+' valori numerici trovati')}
+ catch(e){toast('PDF non leggibile')}}
 function tolFrom(tk,lone){tk=tk.filter(Boolean);if(!tk.length)return['',''];const val=x=>x.replace(/^[+\-±]/,'');if(tk.length===1){const x=tk[0],v=val(x);if(x[0]==='±')return[v,v];if(x[0]==='+')return lone?[v,v]:[v,'0'];if(x[0]==='-')return['0',v];return[v,v]}
  const u=tk[0],l=tk[1];return[(u[0]==='-'?'-':'')+val(u),(l[0]==='+'?'+':'')+val(l)]}
 function parseTol(t){t=String(t||'').replace(/−/g,'-').replace(/,/g,'.').replace(/\s+/g,'').trim();if(!t)return['',''];const m=t.match(/^±(\d+(?:\.\d+)?)$/);if(m)return[m[1],m[1]];const tk=t.match(/[+\-]?\d+(?:\.\d+)?/g)||[];if(!tk.length)return['',''];return tolFrom(tk.slice(0,2),false)}
@@ -778,6 +804,7 @@ M.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');
 
 
  else if(a==='ocr')detectQuote()
+ else if(a==='pdfdw')fpdf.click()
  else if(a==='dunmark'){if(S.dwg){S.dwg.marks=(S.dwg.marks||[]).filter(x=>x.l!==dsel);save();render()}}
  else if(a==='ddel'){if(confirm('Eliminare il disegno e i segni delle lettere?')){S.dwg=null;OC=[];save();render()}}
  else if(a==='qimp'){const txt=(document.getElementById('qtxt').value||'').trim();if(!txt){toast('Incolla prima le quote');return}if(!S.cycle.length){toast('Seleziona prima le lavorazioni del ciclo');return}
@@ -792,7 +819,7 @@ M.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');
  else if(a==='tplsave'){const nm=(prompt('Nome del modello di ciclo (es. Laser + imbutitura + piegatura)')||'').trim();if(!nm)return;if(!S.cycle.length){toast('Seleziona prima le lavorazioni');return}R.tpl=R.tpl||[];const ex=R.tpl.find(x=>x.name===nm);if(ex)ex.cycle=S.cycle.slice();else R.tpl.push({name:nm,cycle:S.cycle.slice()});save();render();toast('Modello salvato')}
  else if(a==='tplapply'){const v=document.getElementById('tplsel').value;const t=(R.tpl||[])[+v];if(!t){toast('Scegli un modello');return}S.cycle=t.cycle.filter(x=>PH.some(p=>p.k===x));save();render();toast('Ciclo applicato')}
  else if(a==='tpldel'){const v=document.getElementById('tplsel').value;const t=(R.tpl||[])[+v];if(!t)return;if(confirm('Eliminare il modello «'+t.name+'»?')){R.tpl.splice(+v,1);save();render()}}
- else if(a==='dup'){if(R.list.length>=MAXC){toast('Massimo '+MAXC+' codici');return}const c=JSON.parse(JSON.stringify(S));const n=blank();n.gen=Object.assign({},c.gen,{f1:'',data:new Date().toISOString().slice(0,10)});n.cycle=c.cycle.slice();n.dwg=c.dwg?{data:c.dwg.data,w:c.dwg.w,h:c.dwg.h,marks:c.dwg.marks.map(x=>({...x}))}:null;PH.forEach(p=>{const o=c.ph[p.k],q=n.ph[p.k];q.params=Object.assign({},o.params);q.misure=o.misure.map(m=>({l:m.l,q:m.q,nom:m.nom,tp:m.tp,tm:m.tm,v:Array(10).fill('')}))});R.list.push(n);R.cur=R.list.length-1;S=n;tab='gen';save();render();renderCodes();window.scrollTo(0,0);toast('Copia creata: inserisci il nuovo codice')}
+ else if(a==='dup'){if(R.list.length>=MAXC){toast('Massimo '+MAXC+' codici');return}const c=JSON.parse(JSON.stringify(S));const n=blank();n.gen=Object.assign({},c.gen,{f1:'',data:new Date().toISOString().slice(0,10)});n.cycle=c.cycle.slice();n.dwg=c.dwg?{data:c.dwg.data,w:c.dwg.w,h:c.dwg.h,marks:c.dwg.marks.map(x=>({...x})),txt:c.dwg.txt||[]}:null;PH.forEach(p=>{const o=c.ph[p.k],q=n.ph[p.k];q.params=Object.assign({},o.params);q.misure=o.misure.map(m=>({l:m.l,q:m.q,nom:m.nom,tp:m.tp,tm:m.tm,v:Array(10).fill('')}))});R.list.push(n);R.cur=R.list.length-1;S=n;tab='gen';save();render();renderCodes();window.scrollTo(0,0);toast('Copia creata: inserisci il nuovo codice')}
  else if(a==='bkpnow'){doBackup()}
  else if(a==='hidetip'){try{localStorage.setItem('tipHome','1')}catch(e){}render()}
  else if(a==='bkp')doBackup();else if(a==='rest')frest.click();
