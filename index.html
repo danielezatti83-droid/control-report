@@ -107,6 +107,7 @@ select,input,textarea,button{touch-action:manipulation}
 .oc{min-width:22px;min-height:22px}.oc.sel{border-color:#ff6a00;background:rgba(255,106,0,.3);border-width:3px}
 .orow{display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #eef0f3;font-size:14px}.orow b{flex:1;word-break:break-all}.orow.used{opacity:.5}
 .dm{min-width:30px;height:30px;font-size:15px;line-height:25px}
+.ex{position:absolute;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(90,90,90,.28) 0 6px,rgba(90,90,90,.12) 6px 12px);border:2px dashed #666}.exa{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff6a00;border:2px solid #fff;pointer-events:none}
 </style>
 </head>
 <body>
@@ -665,7 +666,7 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 const isStandalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const tipHidden=()=>{try{return localStorage.getItem('tipHome')==='1'}catch(e){return false}};
 const tipHtml=()=>(isIOS&&!isStandalone()&&!tipHidden())?`<div class="tip"><b>Usala come un'app.</b> Prima di inserire dati: tocca <b>Condividi</b> (il quadrato con la freccia) → <b>Aggiungi alla schermata Home</b>, poi aprila dall'icona. Così Safari non cancella i dati dopo qualche giorno. <b>Attenzione:</b> i dati inseriti in Safari non compaiono nell'icona: scegli uno dei due modi e usa sempre quello.<div style="margin-top:8px"><button class="btn s" data-a="hidetip">Ho capito</button></div></div>`:'';
-let dsel='';let OC=[],ocrBusy=false,OCsel=-1,dzoom=1;
+let dsel='';let OC=[],ocrBusy=false,OCsel=-1,dzoom=1,exMode=false,exA=null;
 function drwCard(){const d=S.dwg;const qs=[];const seen=new Set();allQ().forEach(m=>{const l=String(m.l||'').toUpperCase();if(l&&!seen.has(l)){seen.add(l);qs.push(m)}});
  if(!dsel||!seen.has(dsel))dsel=qs.length?String(qs[0].l).toUpperCase():'';
  const imp=`<details style="margin-top:10px"><summary style="font-weight:600;color:var(--acc)">Avanzato: incolla quote da testo</summary><label>Importa quote (incolla il testo)</label><textarea id="qtxt" placeholder="A; Diametro foro; 10; +0.1/-0.05&#10;B; Distanza fori; 45; ±0.2; piegatura" style="min-height:90px"></textarea><div class="row" style="margin-top:6px"><button class="btn s" data-a="qimp">⬇ Importa quote</button></div><p class="hint">Una quota per riga: lettera; descrizione; nominale; tolleranza; (lavorazione, facoltativa). Tolleranza: ±0.2 oppure +0.1/-0.05. Le quote vanno nella lavorazione indicata, altrimenti in quella di destinazione.</p></details>`;
@@ -673,8 +674,11 @@ function drwCard(){const d=S.dwg;const qs=[];const seen=new Set();allQ().forEach
  return `<div class="card"><h2>Disegno del componente</h2><label style="margin-top:0">Lettera da posizionare</label><select data-a="dsel">${qs.length?qs.map(m=>{const l=String(m.l).toUpperCase();const placed=(d.marks||[]).some(x=>x.l===l);return `<option value="${esc(l)}" ${l===dsel?'selected':''}>${esc(l)} - ${esc(m.q||'quota')}${placed?' ✓':''}</option>`}).join(''):'<option value="">Nessuna quota ancora</option>'}</select>
  <p class="hint" style="margin:4px 0 6px">Rilevamento automatico: controlla sempre i valori (il simbolo Ø può essere letto come 2 o 0). Per mettere a mano una lettera: scegli la lettera, poi tocca il punto sul disegno. Toccando di nuovo sposti il segno.</p>
  <div class="row" style="margin:0 0 8px"><button class="btn p" data-a="ocr" style="flex:1 1 100%">🔍 Rileva quote dal disegno</button></div><div id="ocst" class="hint" style="margin:0 0 6px">${OC.length?OC.filter(c=>!c.used).length+' valori rilevati (riquadri blu): tocca quelli che sono quote.':''}</div>
+ <div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px"><label class="chk" style="padding:4px 0;border:0;font-size:14px;color:inherit;font-weight:600;margin:0"><input type="checkbox" ${d.autoEx!==false?'checked':''} data-a="exauto"><span>Escludi in automatico cartiglio e tabella revisioni</span></label>
+ ${exMode?`<p class="hint" style="margin:4px 0;color:#c25400;font-weight:700">${exA?'Ora tocca l\'angolo IN BASSO A DESTRA della zona da escludere.':'Tocca l\'angolo IN ALTO A SINISTRA della zona da escludere.'}</p><button class="btn s d" data-a="excancel">Annulla</button>`:`<button class="btn s" data-a="exstart">⛔ Escludi una zona a mano</button>`}
+ ${(d.excl||[]).length?`<div style="margin-top:6px">${(d.excl||[]).map((z,ix)=>`<div class="orow"><b>Zona esclusa ${ix+1}${z.auto?' (automatica)':''}</b><button class="btn s d" data-a="exdel" data-ix="${ix}">✕ Togli</button></div>`).join('')}</div>`:''}</div>
  <div class="row" style="margin:0 0 6px;align-items:center"><button class="btn s" data-a="zout" style="flex:0 0 auto">−</button><span style="flex:1;text-align:center;font-weight:700">Zoom ×${dzoom}</span><button class="btn s" data-a="zin" style="flex:0 0 auto">＋</button></div>
- <div class="dwv"><div class="dw" style="width:${dzoom*100}%"><img class="dwimg" src="${d.data}" alt="">${OC.map((c,ix)=>`<span class="oc ${c.used?'used':''} ${ix===OCsel?'sel':''}" data-ix="${ix}" style="left:${c.x0*100}%;top:${c.y0*100}%;width:${(c.x1-c.x0)*100}%;height:${(c.y1-c.y0)*100}%"><i>${esc(c.raw||'')}</i></span>`).join('')}${(d.marks||[]).map(x=>`<span class="dm ${x.l===dsel?'on':''}" style="left:${x.x*100}%;top:${x.y*100}%">${esc(x.l)}</span>`).join('')}</div></div>
+ <div class="dwv"><div class="dw" style="width:${dzoom*100}%"><img class="dwimg" src="${d.data}" alt="">${OC.map((c,ix)=>`<span class="oc ${c.used?'used':''} ${ix===OCsel?'sel':''}" data-ix="${ix}" style="left:${c.x0*100}%;top:${c.y0*100}%;width:${(c.x1-c.x0)*100}%;height:${(c.y1-c.y0)*100}%"><i>${esc(c.raw||'')}</i></span>`).join('')} ${(d.excl||[]).map(z=>`<span class="ex" style="left:${z.x0*100}%;top:${z.y0*100}%;width:${(z.x1-z.x0)*100}%;height:${(z.y1-z.y0)*100}%"></span>`).join('')}${exA?`<span class="exa" style="left:${exA.x*100}%;top:${exA.y*100}%"></span>`:''}${(d.marks||[]).map(x=>`<span class="dm ${x.l===dsel?'on':''}" style="left:${x.x*100}%;top:${x.y*100}%">${esc(x.l)}</span>`).join('')}</div></div>
  ${OC.length?`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:var(--acc)">Valori rilevati (${OC.filter(c=>!c.used).length} da aggiungere)</b><button class="btn p s" data-a="oall">＋ Aggiungi tutte</button></div><p class="hint" style="margin:2px 0 4px">Tocca «＋ Aggiungi» sulle righe che sono quote. 📍 mostra dove si trova sul disegno.</p>${OC.map((c,ix)=>`<div class="orow ${c.used?'used':''}"><b>${esc(c.raw||c.q)}</b>${c.used?`<span>✓ quota ${esc(c.letter||'')}</span>`:`<button class="btn s" data-a="ofind" data-ix="${ix}">📍</button><button class="btn p s" data-a="oadd" data-ix="${ix}">＋ Aggiungi</button>`}</div>`).join('')}</div>`:''}
  <div class="row" style="margin-top:8px"><button class="btn s" data-a="dunmark">Togli il segno della lettera</button><button class="btn s" data-a="pdfdw">Cambia con PDF</button><button class="btn s" data-a="cam" data-k="dwg">Cambia con foto</button><button class="btn s d" data-a="ddel">Elimina disegno</button></div>${imp}</div>`}
 function vGen(){const sel=S.cycle;return tipHtml()+`<div class="card"><h2>Componente</h2><label>Codice</label><input type="text" value="${esc(S.gen.f1||'')}" data-a="gen" data-f="f1"><label>Particolare / descrizione</label><input type="text" value="${esc(S.gen.f0||'')}" data-a="gen" data-f="f0"></div>
@@ -754,8 +758,8 @@ function pdfClassify(txt,W,H,out){
   ws.filter(q=>q.t==='Ø').forEach(o=>{const lh=o.b.y1-o.b.y0;const n=ws.find(q=>q!==o&&/^\d/.test(q.t)&&Math.abs((q.b.y0+q.b.y1)/2-(o.b.y0+o.b.y1)/2)<lh*.8&&q.b.x0-o.b.x1>-lh*.5&&q.b.x0-o.b.x1<lh*1.2);if(n){n.t='Ø'+n.t;o.t=''}});
   classify(ws.filter(q=>q.t),rot,W,H,out)})}
 async function detectQuote(){if(ocrBusy||!S.dwg)return;ocrBusy=true;const st=()=>document.getElementById('ocst');const say=x=>{const e=st();if(e)e.textContent=x};let w;
- try{const out=[],W=S.dwg.w,H=S.dwg.h,txt=S.dwg.txt||[];let src='';
-  if(txt.filter(t=>/\d/.test(t.s)).length>=4){src='testo del PDF';pdfClassify(txt,W,H,out)}
+ try{const out=[],W=S.dwg.w,H=S.dwg.h,txt=S.dwg.txt||[],kw=[];let src='';
+  if(txt.filter(t=>/\d/.test(t.s)).length>=4){src='testo del PDF';pdfClassify(txt,W,H,out);txt.forEach(it=>{if((it.a||0)!==0)return;String(it.s).toLowerCase().split(/\s+/).forEach(w=>{const k=w.replace(/[^a-zà-ú.]/g,'');if(KW.test(k))kw.push({k:k.replace('.',''),x0:it.x0,y0:it.y0,x1:it.x1,y1:it.y1})})})}
   if(!out.length){src='lettura dell\'immagine';
    say('Carico il lettore del disegno (la prima volta richiede qualche secondo)…');await loadScript('ocr/tesseract.min.js','Tesseract');
    w=await Tesseract.createWorker('eng',1,{workerPath:'ocr/worker.min.js',corePath:'ocr',langPath:'ocr/lang',gzip:true,workerBlobURL:false,logger:m=>{if(m.status==='recognizing text')say('Leggo il disegno… '+Math.round((m.progress||0)*100)+'%')}});
@@ -763,8 +767,10 @@ async function detectQuote(){if(ocrBusy||!S.dwg)return;ocrBusy=true;const st=()=
    const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=S.dwg.data});
    for(const rot of[0,90]){const c=document.createElement('canvas');c.width=rot?H:W;c.height=rot?W:H;const x=c.getContext('2d');if(rot){x.translate(H,0);x.rotate(Math.PI/2)}x.drawImage(im,0,0);
     say('Leggo il disegno'+(rot?' (testo verticale)':'')+'…');const r=await w.recognize(c);
-    const ws=(r.data.words||[]).filter(q=>(q.confidence||0)>=20).map(q=>({t:normTok(fixWord(q)),b:q.bbox,c:q.confidence}));classify(ws,rot,W,H,out)}}
-  const keep=[];out.sort((a,b)=>b.conf-a.conf).forEach(c=>{const dup=keep.some(k=>{const ox=Math.max(0,Math.min(k.x1,c.x1)-Math.max(k.x0,c.x0)),oy=Math.max(0,Math.min(k.y1,c.y1)-Math.max(k.y0,c.y0));return ox*oy>.4*Math.min((k.x1-k.x0)*(k.y1-k.y0),(c.x1-c.x0)*(c.y1-c.y0))});if(!dup)keep.push(c)});
+    const ws=(r.data.words||[]).filter(q=>(q.confidence||0)>=20).map(q=>({t:normTok(fixWord(q)),b:q.bbox,c:q.confidence}));classify(ws,rot,W,H,out);if(!rot)(r.data.words||[]).forEach(q=>{const k=String(q.text||'').toLowerCase().replace(/[^a-zà-ú.]/g,'');if(KW.test(k))kw.push({k:k.replace('.',''),x0:q.bbox.x0/W,y0:q.bbox.y0/H,x1:q.bbox.x1/W,y1:q.bbox.y1/H})})}}
+  if(S.dwg.autoEx!==false){S.dwg.excl=(S.dwg.excl||[]).filter(z=>!z.auto).concat(autoZones(kw))}
+  const zs=S.dwg.excl||[];const out2=out.filter(c=>!inMargin(c)&&!zs.some(z=>inZ(c,z)));
+  const keep=[];out2.sort((a,b)=>b.conf-a.conf).forEach(c=>{const dup=keep.some(k=>{const ox=Math.max(0,Math.min(k.x1,c.x1)-Math.max(k.x0,c.x0)),oy=Math.max(0,Math.min(k.y1,c.y1)-Math.max(k.y0,c.y0));return ox*oy>.4*Math.min((k.x1-k.x0)*(k.y1-k.y0),(c.x1-c.x0)*(c.y1-c.y0))});if(!dup)keep.push(c)});
   const pad=.004;OC=keep.map(c=>({...c,x0:Math.max(0,c.x0-pad),y0:Math.max(0,c.y0-pad),x1:Math.min(1,c.x1+pad),y1:Math.min(1,c.y1+pad),used:false}));
   render();toast(OC.length?OC.length+' valori rilevati ('+src+')':'Nessun valore riconosciuto: usa «Importa quote»')}
  catch(e){say('Lettura non riuscita ('+(e&&e.message||e)+'). Puoi usare «Importa quote».');toast('Lettura non riuscita')}
@@ -800,12 +806,23 @@ M.addEventListener('input',e=>{const t=e.target,a=t.dataset.a,k=t.dataset.k,i=+t
 function refreshMq(k,i){const m=S.ph[k].misure[i];document.getElementById(`st-${k}-${i}`).innerHTML=statHtml(m);
  const card=document.getElementById(`st-${k}-${i}`).closest('.mq');card.querySelectorAll('.pz input').forEach((inp,j)=>inp.classList.toggle('bad',isBad(m,m.v[j])))}
 function addCand(ix,quiet){const c=OC[ix];if(!c||c.used)return false;if(!S.cycle.length){toast('Seleziona prima le lavorazioni del ciclo');return false}const k=qTarget();const l=nextLetter();S.ph[k].misure.push({l,q:c.q,nom:c.nom,tp:c.tp,tm:c.tm,v:Array(10).fill('')});c.used=true;c.letter=l;S.dwg.marks=(S.dwg.marks||[]).filter(m=>m.l!==l);S.dwg.marks.push({l,x:(c.x0+c.x1)/2,y:c.y0});dsel=l;if(!quiet){save();render();toast('Quota '+l+' aggiunta in '+PH.find(x=>x.k===k).n+': la trovi più in basso in «Quote e misure»')}return true}
-M.addEventListener('click',e=>{const oc=e.target.closest('.oc');if(oc){addCand(+oc.dataset.ix);return}
+const inZ=(c,z)=>{const cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;return cx>=z.x0&&cx<=z.x1&&cy>=z.y0&&cy<=z.y1};
+const inMargin=c=>{const cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;return cx<.025||cx>.975||cy<.025||cy>.975};
+function autoZones(kw){const z=[],u=a=>new Set(a.map(x=>x.k)).size;
+ const br=kw.filter(x=>x.x0>.35&&x.y0>.6);if(u(br)>=3){z.push({x0:Math.max(0,Math.min(...br.map(x=>x.x0))-.015),y0:Math.max(0,Math.min(...br.map(x=>x.y0))-.03),x1:1,y1:1,auto:true})}
+ const tr=kw.filter(x=>x.x0>.45&&x.y0<.4);if(u(tr)>=3){z.push({x0:Math.max(0,Math.min(...tr.map(x=>x.x0))-.015),y0:0,x1:1,y1:Math.min(.5,Math.max(...tr.map(x=>x.y1))+.12),auto:true})}
+ return z}
+const KW=/^(scala|scale|foglio|sheet|rev|revisione|revision|modifica|descrizione|description|data|date|disegnato|disegn|verificato|verif|approvato|approv|materiale|material|mat|peso|weight|finitura|trattamento|tolleranze|tolleranza|codice|cliente|titolo|title|firma|ecn|drawn|checked|approved|formato|size|progetto|unità|proiezione|tipo|generali|nr)\.?$/;
+M.addEventListener('click',e=>{if(exMode&&S.dwg&&e.target.closest('.dw')){const im=document.querySelector('.dwimg');if(im){const r=im.getBoundingClientRect();const x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+  if(!exA){exA={x,y}}else{const z={x0:Math.min(exA.x,x),y0:Math.min(exA.y,y),x1:Math.max(exA.x,x),y1:Math.max(exA.y,y)};S.dwg.excl=(S.dwg.excl||[]).concat([z]);OC=OC.filter(c=>c.used||!inZ(c,z));exA=null;exMode=false;toast('Zona esclusa')}
+  save();render()}return}
+ const oc=e.target.closest('.oc');if(oc){addCand(+oc.dataset.ix);return}
  const im=e.target.closest('.dwimg');if(!im||!S.dwg||!dsel)return;const r=im.getBoundingClientRect();const x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));S.dwg.marks=(S.dwg.marks||[]).filter(m=>m.l!==dsel);S.dwg.marks.push({l:dsel,x,y});save();render()});
 M.addEventListener('change',e=>{const t=e.target,a=t.dataset.a,k=t.dataset.k,i=+t.dataset.i;
  if(a==='cyc'){if(t.checked){if(!S.cycle.includes(k))S.cycle.push(k)}else{if(hasData(k)&&!confirm('Questa lavorazione contiene dati. Toglierla dal ciclo? I dati restano salvati e riappaiono se la riselezioni.')){t.checked=true;return}S.cycle=S.cycle.filter(x=>x!==k)}save();render()}
  else if(a==='chk'){S.ph[k].checks[t.dataset.i]=t.checked;save();render()}
  else if(a==='dsel'){dsel=t.value;render()}
+ else if(a==='exauto'){S.dwg.autoEx=t.checked;if(!t.checked)S.dwg.excl=(S.dwg.excl||[]).filter(z=>!z.auto);save();render()}
  else if(a==='qdest'){qdest=t.value;render()}
  else if(a==='mqmove'){const m=S.ph[k].misure.splice(i,1)[0];S.ph[t.value].misure.push(m);save();render();toast('Quota spostata')}
  else if(a==='eg'){S.esitoGen=t.value;save();render()}
@@ -828,6 +845,9 @@ M.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');
 
 
  else if(a==='ocr')detectQuote()
+ else if(a==='exstart'){exMode=true;exA=null;render()}
+ else if(a==='excancel'){exMode=false;exA=null;render()}
+ else if(a==='exdel'){S.dwg.excl.splice(+b.dataset.ix,1);save();render()}
  else if(a==='oadd')addCand(+b.dataset.ix)
  else if(a==='ofind'){OCsel=+b.dataset.ix;render();const el=document.querySelector('.oc.sel');if(el)el.scrollIntoView({block:'center',inline:'center'})}
  else if(a==='oall'){let n=0;OC.forEach((c,ix)=>{if(addCand(ix,true))n++});save();render();toast(n+' quote aggiunte: le trovi più in basso')}
@@ -849,7 +869,7 @@ M.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');
  else if(a==='tplsave'){const nm=(prompt('Nome del modello di ciclo (es. Laser + imbutitura + piegatura)')||'').trim();if(!nm)return;if(!S.cycle.length){toast('Seleziona prima le lavorazioni');return}R.tpl=R.tpl||[];const ex=R.tpl.find(x=>x.name===nm);if(ex)ex.cycle=S.cycle.slice();else R.tpl.push({name:nm,cycle:S.cycle.slice()});save();render();toast('Modello salvato')}
  else if(a==='tplapply'){const v=document.getElementById('tplsel').value;const t=(R.tpl||[])[+v];if(!t){toast('Scegli un modello');return}S.cycle=t.cycle.filter(x=>PH.some(p=>p.k===x));save();render();toast('Ciclo applicato')}
  else if(a==='tpldel'){const v=document.getElementById('tplsel').value;const t=(R.tpl||[])[+v];if(!t)return;if(confirm('Eliminare il modello «'+t.name+'»?')){R.tpl.splice(+v,1);save();render()}}
- else if(a==='dup'){if(R.list.length>=MAXC){toast('Massimo '+MAXC+' codici');return}const c=JSON.parse(JSON.stringify(S));const n=blank();n.gen=Object.assign({},c.gen,{f1:'',data:new Date().toISOString().slice(0,10)});n.cycle=c.cycle.slice();n.dwg=c.dwg?{data:c.dwg.data,w:c.dwg.w,h:c.dwg.h,marks:c.dwg.marks.map(x=>({...x})),txt:c.dwg.txt||[]}:null;PH.forEach(p=>{const o=c.ph[p.k],q=n.ph[p.k];q.params=Object.assign({},o.params);q.misure=o.misure.map(m=>({l:m.l,q:m.q,nom:m.nom,tp:m.tp,tm:m.tm,v:Array(10).fill('')}))});R.list.push(n);R.cur=R.list.length-1;S=n;tab='gen';save();render();renderCodes();window.scrollTo(0,0);toast('Copia creata: inserisci il nuovo codice')}
+ else if(a==='dup'){if(R.list.length>=MAXC){toast('Massimo '+MAXC+' codici');return}const c=JSON.parse(JSON.stringify(S));const n=blank();n.gen=Object.assign({},c.gen,{f1:'',data:new Date().toISOString().slice(0,10)});n.cycle=c.cycle.slice();n.dwg=c.dwg?{data:c.dwg.data,w:c.dwg.w,h:c.dwg.h,marks:c.dwg.marks.map(x=>({...x})),txt:c.dwg.txt||[],excl:(c.dwg.excl||[]).map(z=>({...z})),autoEx:c.dwg.autoEx}:null;PH.forEach(p=>{const o=c.ph[p.k],q=n.ph[p.k];q.params=Object.assign({},o.params);q.misure=o.misure.map(m=>({l:m.l,q:m.q,nom:m.nom,tp:m.tp,tm:m.tm,v:Array(10).fill('')}))});R.list.push(n);R.cur=R.list.length-1;S=n;tab='gen';save();render();renderCodes();window.scrollTo(0,0);toast('Copia creata: inserisci il nuovo codice')}
  else if(a==='bkpnow'){doBackup()}
  else if(a==='hidetip'){try{localStorage.setItem('tipHome','1')}catch(e){}render()}
  else if(a==='bkp')doBackup();else if(a==='rest')frest.click();
