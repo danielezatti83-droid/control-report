@@ -2,21 +2,30 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F3A5F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Control Report">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Report di controllo</title>
 <meta name="claude:search" content="Modulo per telefono per raccogliere foto, misure e difetti durante i controlli su un ciclo di lavorazione di lamiera (taglio laser, imbutitura, piegatura, saldatura, verniciatura e altre). Si scelgono le lavorazioni, si scattano foto, si inseriscono le misure su 10 pezzi e le cause ipotizzate dei difetti, poi si crea un report in PDF. Aspetto: schede a tema blu, adatte a schermo piccolo.">
 <style>
 :root{--acc:#1F3A5F;--bg:#F3F5F8;--card:#fff;--line:#D5DAE1;--txt:#1b2430;--mut:#6B7686;--ok:#1a7f43;--ko:#b3261e}
+html{-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none}
 body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:16px;padding-bottom:env(safe-area-inset-bottom)}
-header{background:var(--acc);color:#fff;padding:10px 14px 0;position:sticky;top:0;z-index:5}
+header{background:var(--acc);color:#fff;padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left));position:sticky;top:0;z-index:5}
 header h1{font-size:16px;margin:0 0 8px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
 header h1 small{font-weight:400;opacity:.75;font-size:12px}
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;background:none;border:0;color:#cfd8e6;padding:10px 12px;font-size:14px;border-bottom:3px solid transparent;font-weight:500}
 nav button.on{color:#fff;border-color:#fff}
-main{padding:12px;max-width:760px;margin:0 auto}
+main{padding:12px calc(12px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));max-width:760px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 .card h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px;font-weight:600}
@@ -51,11 +60,18 @@ textarea{min-height:70px;resize:vertical}
 .seg button.on.ok{background:#dff3e6;color:var(--ok);border-color:var(--ok)}
 .seg button.on.ri{background:#fff3d6;color:#8a5a00;border-color:#d99a00}
 .seg button.on.ko{background:#fde8e6;color:var(--ko);border-color:var(--ko)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
 .sum td,.sum th{padding:7px 6px;border-bottom:1px solid #eef0f3;font-size:14px;text-align:left}
 .sum{width:100%;border-collapse:collapse}
 .czb{margin:0 0 10px 32px;padding:8px;background:#fffdf2;border:1px solid #e3d9a8;border-radius:8px}.czr{display:flex;gap:6px;align-items:center;margin-bottom:6px}.czr span{width:16px;font-size:12px;color:var(--mut);text-align:right}.czr input{padding:8px;font-size:14px;background:#fff}
+.czr input,.ph .m input,.ph .m select,.pz input{font-size:16px}
+.btn{min-height:44px}.btn.s{min-height:40px;padding:8px 12px}
+.chk{padding:12px 2px}
+nav button{padding:13px 12px}
+select,input,textarea,button{touch-action:manipulation}
+.tip{background:#eaf2ff;border:1px solid #b9d3ff;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
+.tip b{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -583,7 +599,11 @@ function statHtml(m){const s=stat(m);if(!s.n)return'<span class="badge n">nessun
 function photosHtml(key){const list=key==='extra'?S.extra:S.ph[key].photos;
  return `<div class="row"><button class="btn p" data-a="cam" data-k="${key}">📷 Scatta foto</button><button class="btn" data-a="gal" data-k="${key}">🖼 Dalla galleria</button></div>
  <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X':'F'}${i+1} · ${esc(p.t||'')}</span><button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"><select data-a="pz" data-k="${key}" data-i="${i}"><option value="">Pezzo: –</option>${[...Array(10)].map((_,j)=>`<option ${p.pz==='P'+(j+1)?'selected':''}>P${j+1}</option>`).join('')}</select></div></div>`).join('')}</div>`}
-function vGen(){const sel=S.cycle;return `<div class="card"><h2>Componente</h2><label>Codice</label><input type="text" value="${esc(S.gen.f1||'')}" data-a="gen" data-f="f1"><label>Particolare / descrizione</label><input type="text" value="${esc(S.gen.f0||'')}" data-a="gen" data-f="f0"></div>
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const tipHidden=()=>{try{return localStorage.getItem('tipHome')==='1'}catch(e){return false}};
+const tipHtml=()=>(isIOS&&!isStandalone()&&!tipHidden())?`<div class="tip"><b>Usala come un'app.</b> Prima di inserire dati: tocca <b>Condividi</b> (il quadrato con la freccia) → <b>Aggiungi alla schermata Home</b>, poi aprila dall'icona. Così Safari non cancella i dati dopo qualche giorno. <b>Attenzione:</b> i dati inseriti in Safari non compaiono nell'icona: scegli uno dei due modi e usa sempre quello.<div style="margin-top:8px"><button class="btn s" data-a="hidetip">Ho capito</button></div></div>`:'';
+function vGen(){const sel=S.cycle;return tipHtml()+`<div class="card"><h2>Componente</h2><label>Codice</label><input type="text" value="${esc(S.gen.f1||'')}" data-a="gen" data-f="f1"><label>Particolare / descrizione</label><input type="text" value="${esc(S.gen.f0||'')}" data-a="gen" data-f="f0"></div>
  <div class="card"><h2>Ciclo di lavoro</h2><p class="hint" style="margin:0 0 6px">Scegli le lavorazioni del componente. Compaiono come schede, nell'ordine in cui le selezioni; puoi cambiarlo con le frecce.</p>${PH.map(p=>`<label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0"><input type="checkbox" ${sel.includes(p.k)?'checked':''} data-a="cyc" data-k="${p.k}"><span>${p.n}</span></label>`).join('')}
  ${sel.length?`<h2 style="margin-top:14px">Ordine nel ciclo</h2>${cyc().map((p,i)=>`<div class="chk"><b style="width:22px">${i+1}</b><span style="flex:1">${p.n}</span><button class="btn s" data-a="cup" data-i="${i}" ${i===0?'disabled style="opacity:.3"':''}>▲</button><button class="btn s" data-a="cdown" data-i="${i}" ${i===sel.length-1?'disabled style="opacity:.3"':''}>▼</button></div>`).join('')}`:'<p class="hint">Nessuna lavorazione selezionata.</p>'}</div>
  <div class="card"><h2>Dati generali</h2><label>Data prove</label><input type="date" value="${esc(S.gen.data||'')}" data-a="gen" data-f="data">${GEN.map((g,i)=>i<2?'':`<label>${g}</label><input type="text" value="${esc(S.gen['f'+i]||'')}" data-a="gen" data-f="f${i}">`).join('')}</div>
@@ -651,6 +671,7 @@ M.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');
  else if(a==='cup'&&i>0){[S.cycle[i-1],S.cycle[i]]=[S.cycle[i],S.cycle[i-1]];save();render()}
  else if(a==='cdown'&&i<S.cycle.length-1){[S.cycle[i+1],S.cycle[i]]=[S.cycle[i],S.cycle[i+1]];save();render()}
  else if(a==='addcz'){const d=S.ph[k];d.cause=d.cause||{};const ix=b.dataset.i;const c=getCz(d,ix);c.push('');d.cause[ix]=c;save();render()}
+ else if(a==='hidetip'){try{localStorage.setItem('tipHome','1')}catch(e){}render()}
  else if(a==='bkp')doBackup();else if(a==='rest')frest.click();
  else if(a==='pdf'){const f=await makePdf();if(f)downloadFile(f)}
  else if(a==='pdfall'){const fs=[];for(const c of R.list){if(!c.cycle.length)continue;fs.push(await makePdf(c))}if(!fs.length){toast('Nessun codice con ciclo');return}try{if(navigator.canShare&&navigator.canShare({files:fs}))await navigator.share({files:fs,title:'Report di controllo'});else fs.forEach((f,i)=>setTimeout(()=>downloadFile(f),i*700))}catch(e){if(e.name!=='AbortError')fs.forEach((f,i)=>setTimeout(()=>downloadFile(f),i*700))}}
