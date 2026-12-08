@@ -748,58 +748,58 @@ async function makePdfCur(){toast('Creo il PDF…');await new Promise(r=>setTime
  const kv=(pairs)=>{const lw=34,vw=(CW/2)-lw;for(let i=0;i<pairs.length;i+=2){const cells=[pairs[i],pairs[i+1]];let h=6;const prep=cells.map(c=>c?{l:txt(c[0],lw-2,{b:1,s:7.5}),v:txt(c[1]||'',vw-2)}:null);prep.forEach(p=>{if(p)h=Math.max(h,p.l.length*3.6+2.4,p.v.length*3.9+2.4)});need(h);
   cells.forEach((c,j)=>{const x=MG+j*CW/2;doc.setDrawColor(150);doc.setLineWidth(.15);doc.setFillColor(...gr);doc.rect(x,y,lw,h,'FD');doc.rect(x+lw,y,vw,h);if(c){const p=prep[j];doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(40);doc.text(p.l,x+1,y+3.6);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text(p.v,x+lw+1,y+4)}});y+=h}y+=3};
  // intestazione
- doc.setFillColor(...acc);doc.rect(0,0,PW,24,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('Report di controllo del ciclo di lavoro',MG,12);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(fix('Bertazzoni S.p.A. - ciclo: '+(cyc().map(p=>p.n.toLowerCase()).join(', ')||'-')),MG,19);y=31;
- H2('Dati generali');const gp=[['Data prove',(S.gen.data||'').split('-').reverse().join('/')],...GEN.map((g,i)=>[g,S.gen['f'+i]||''])];kv(gp);
+ doc.setFillColor(...acc);doc.rect(0,0,PW,17,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Report di controllo del ciclo di lavoro',MG,8);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(fix('Bertazzoni S.p.A. - ciclo: '+(cyc().map(p=>p.n.toLowerCase()).join(', ')||'-')),MG,13.5);y=21;
+ H2('Dati generali');const gp=[['Data prove',(S.gen.data||'').split('-').reverse().join('/')],...GEN.map((g,i)=>[g,S.gen['f'+i]||''])];kv(gp.filter((x,i)=>i===0||i===2||String(x[1]).trim()));
  {const sm=summ(),col=sm.eg==='ok'?[26,127,67]:sm.eg==='ko'?[179,38,30]:sm.eg==='ri'?[138,90,0]:[110,110,110],bg=sm.eg==='ok'?[223,243,230]:sm.eg==='ko'?[253,232,230]:sm.eg==='ri'?[255,243,214]:[236,239,243];
   const lines=[];lines.push(sm.nph+' fasi - '+sm.nd+' difetti riscontrati - '+sm.np+' foto - '+sm.bad.length+' quote fuori tolleranza');
   const L1=txt(lines[0],CW-6,{s:9}),Lb=sm.bad.length?txt('Fuori tolleranza: '+sm.bad.join('; '),CW-6,{s:8.5}):[],Ld=sm.defs.length?txt('Difetti: '+sm.defs.join('; '),CW-6,{s:8.5}):[];
   const h=12+(L1.length+Lb.length+Ld.length)*3.9+2;need(h);doc.setFillColor(...bg);doc.setDrawColor(...col);doc.setLineWidth(.6);doc.rect(MG,y,CW,h,'FD');doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...col);doc.text('ESITO GENERALE: '+(sm.eg?EG_TXT[sm.eg]:'da definire'),MG+3,y+7);let yy=y+12;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(30);doc.text(L1,MG+3,yy);yy+=L1.length*3.9;doc.setFontSize(8.5);if(Lb.length){doc.setTextColor(179,38,30);doc.text(Lb,MG+3,yy);yy+=Lb.length*3.9}if(Ld.length){doc.setTextColor(30);doc.text(Ld,MG+3,yy)}y+=h+3}
- cyc().forEach((p,pi)=>{const d=phData(p);doc.addPage();y=MG;H1((pi+1)+'. '+p.n);
-  H2('Parametri');kv(p.params.map((q,i)=>[q,d.params[i]||'']));
+ cyc().forEach((p,pi)=>{const d=phData(p);need(55);y+=1;H1((pi+1)+'. '+p.n);
+  {const pr=p.params.map((q,i)=>[q,d.params[i]||'']).filter(x=>String(x[1]).trim());if(pr.length){H2('Parametri');kv(pr)}}
   {const found=defList(p,d);
-   H2('Difetti riscontrati');
-   if(!found.length){doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(110);doc.text('Nessun difetto riscontrato.',MG,y+3);y+=7}
+   if(found.length)H2('Difetti riscontrati');
    found.forEach(([q,c,key])=>{const l1=txt(q,CW-4,{b:1,s:9}),ls=(c.length?c:['Cause non indicate']).map((x,j)=>txt((c.length?(j+1)+') ':'')+x,CW-10,{s:8.5}));const hh=ls.reduce((a,l)=>a+l.length*3.8,0);need(l1.length*4+hh+4);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(0);doc.text(l1,MG+2,y+3.5);y+=l1.length*4;doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(c.length?40:130);ls.forEach(l=>{doc.text(l,MG+6,y+3);y+=l.length*3.8});y+=1.5;
     const ids=((d.links||{})[key])||[];const items=ids.map(id=>{const n=d.photos.findIndex(p=>p.id===id);return n>=0?{p:d.photos[n],n:n+1}:null}).filter(Boolean);
     if(items.length){const tw=(CW-12)/4,gp=4;let col=0,y0=y,rh=0;items.forEach(({p,n})=>{const ih=Math.min(tw*p.h/p.w,34),iw=ih*p.w/p.h;if(col===0){need(ih+8);y0=y;rh=0}const x=MG+6+col*(tw+gp-2);try{doc.addImage(p.data,'JPEG',x,y0,iw,ih)}catch(e){}doc.setDrawColor(190);doc.setLineWidth(.2);doc.rect(x,y0,iw,ih);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(40);doc.text('F'+n+(p.cap?' - '+p.cap:''),x,y0+ih+3.2,{maxWidth:tw});rh=Math.max(rh,ih+5);col++;if(col===4){y=y0+rh;col=0}});if(col>0)y=y0+rh}
     y+=2.5})}
-  H2('Misure su 10 pezzi');
-  if(!d.misure.length){doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(110);doc.text('Nessuna misura registrata.',MG,y+3);y+=7}
-  else{const cws=[30,11,10,...Array(10).fill(8.6),9,9,9,0];cws[cws.length-1]=CW-cws.slice(0,-1).reduce((a,b)=>a+b,0);
+  const mis=d.misure.filter(m=>m.v.some(x=>String(x).trim()!==''));
+  if(mis.length){H2('Misure su 10 pezzi');
+  {const cws=[30,11,10,...Array(10).fill(8.6),9,9,9,0];cws[cws.length-1]=CW-cws.slice(0,-1).reduce((a,b)=>a+b,0);
    const hdr=['Quota','Nom.','Tol.',...[...Array(10)].map((_,j)=>'P'+(j+1)),'Min','Max','Media','Esito'];
    const row=(cells,o={})=>{let x=MG;const hh=o.h||6;cells.forEach((c,j)=>{doc.setDrawColor(150);doc.setLineWidth(.15);if(o.fill){doc.setFillColor(...o.fill);doc.rect(x,y,cws[j],hh,'FD')}else doc.rect(x,y,cws[j],hh);const bad=o.bad&&o.bad[j];doc.setFont('helvetica',o.b||bad?'bold':'normal');doc.setFontSize(o.s||7.5);doc.setTextColor(...(o.color||(bad?[179,38,30]:[0,0,0])));const t=fix(c);if(j===0)doc.text(doc.splitTextToSize(t,cws[j]-1.5).slice(0,2),x+1,y+2.8);else doc.text(t,x+cws[j]/2,y+hh/2+1,{align:'center'});x+=cws[j]});y+=hh};
    need(14);row(hdr,{fill:acc,color:[255,255,255],b:1,s:7});
-   d.misure.forEach(m=>{const s=stat(m);need(8);const vals=m.v.map(x=>x===''?'':String(x));const bad=[0,0,0,...m.v.map(x=>x!==''&&isBad(m,x)),0,0,0,0];
+   mis.forEach(m=>{const s=stat(m);need(8);const vals=m.v.map(x=>x===''?'':String(x));const bad=[0,0,0,...m.v.map(x=>x!==''&&isBad(m,x)),0,0,0,0];
     row([m.q||'-',m.nom,m.tol,...vals,s.n?num(s.mn):'',s.n?num(s.mx):'',s.n?num(s.av):'',s.n?(s.ok==null?'-':s.ok?'OK':'NO'):''],{h:7,bad:s.ok===false?[...bad.slice(0,-1),1]:bad})});
-   doc.setFontSize(7);doc.setTextColor(110);doc.text('In rosso: valori fuori tolleranza.',MG,y+3);y+=6}
-  need(24);H2('Esito fase');doc.setFont('helvetica','bold');doc.setFontSize(10);const col=d.esito==='ok'?[26,127,67]:d.esito==='ko'?[179,38,30]:d.esito==='ri'?[138,90,0]:[110,110,110];doc.setTextColor(...col);doc.text(d.esito?ESITO_TXT[d.esito]:'Non indicato',MG,y+3);y+=6;
+   if(mis.some(m=>stat(m).ok===false)){doc.setFontSize(7);doc.setTextColor(110);doc.text('In rosso: valori fuori tolleranza.',MG,y+3);y+=5}else y+=2}}
+  if(d.esito){need(10);const col=d.esito==='ok'?[26,127,67]:d.esito==='ko'?[179,38,30]:[138,90,0];doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(40);doc.text('Esito fase:',MG,y+3.5);doc.setTextColor(...col);doc.text(ESITO_TXT[d.esito],MG+22,y+3.5);y+=6}
   if(d.note){const l=txt(d.note,CW);need(l.length*4+4);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text(l,MG,y+3);y+=l.length*4+3}
-  {const linked=new Set(Object.values(d.links||{}).flat());const rest=d.photos.map((p,i)=>({p,n:i+1})).filter(x=>!linked.has(x.p.id));photosPdf(linked.size?`${p.n} - altre foto`:`${p.n} - foto`,rest,'F')}});
+  {const linked=new Set(Object.values(d.links||{}).flat());const rest=d.photos.map((p,i)=>({p,n:i+1})).filter(x=>!linked.has(x.p.id));photosPdf(linked.size?'Altre foto':'Foto',rest,'F')}});
  // regolazioni
- if(S.reg.length){doc.addPage();y=MG;H1('Registro delle regolazioni');const cws=[8,22,52,58,15,CW-8-22-52-58-15];
+ if(S.reg.length){need(40);y+=1;H1('Registro delle regolazioni');const cws=[8,22,52,58,15,CW-8-22-52-58-15];
   const row=(c,o={})=>{const ls=c.map((t,j)=>txt(t,cws[j]-2,{b:o.b,s:8}));const h=Math.max(6,...ls.map(l=>l.length*3.8+2.4));need(h);let x=MG;c.forEach((t,j)=>{doc.setDrawColor(150);doc.setLineWidth(.15);if(o.fill){doc.setFillColor(...o.fill);doc.rect(x,y,cws[j],h,'FD')}else doc.rect(x,y,cws[j],h);doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(8);doc.setTextColor(...(o.color||[0,0,0]));doc.text(ls[j],x+1,y+3.7);x+=cws[j]});y+=h};
   row(['N','Fase','Parametro (da -> a)','Effetto sul pezzo','Foto','Migliora?'],{fill:acc,color:[255,255,255],b:1});
   S.reg.forEach((r,i)=>row([String(i+1),r.fase,r.param,r.eff,r.foto,r.ok]))}
- if(S.extra.length){photosPdf('Foto aggiuntive',S.extra.map((p,i)=>({p,n:i+1})),'X',true)}
+ if(S.extra.length){photosPdf('Foto aggiuntive',S.extra.map((p,i)=>({p,n:i+1})),'X',false)}
  // riepilogo
- doc.addPage();y=MG;H1('Riepilogo e azioni');
+ const hasTxt=(S.rel||'').trim()||(S.azioni||'').trim();
+ if(cyc().length>1||hasTxt){need(50);y+=1;H1('Riepilogo e azioni');}
  const cws=[46,22,26,18,CW-46-22-26-18];let x0=MG;
  const row=(c,o={})=>{let x=MG;c.forEach((t,j)=>{doc.setDrawColor(150);doc.setLineWidth(.15);if(o.fill){doc.setFillColor(...o.fill);doc.rect(x,y,cws[j],7,'FD')}else doc.rect(x,y,cws[j],7);doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(9);doc.setTextColor(...(o.color||[0,0,0]));doc.text(fix(t),x+1.5,y+4.7);x+=cws[j]});y+=7};
- row(['Fase','Quote misurate','Quote OK / NO','Foto','Esito'],{fill:acc,color:[255,255,255],b:1});
- cyc().forEach(p=>{const d=phData(p),ms=d.misure.map(stat).filter(s=>s.n&&s.ok!=null),ko=ms.filter(s=>!s.ok).length;row([p.n,String(ms.length),`${ms.length-ko} / ${ko}`,String(d.photos.length),d.esito?ESITO_TXT[d.esito]:'-'])});
- y+=4;
- [['Relazione tra le fasi',S.rel],['Azioni correttive',S.azioni]].forEach(([t,v])=>{H2(t);const l=txt(v||'-',CW);need(l.length*4+4);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text(l,MG,y+3);y+=l.length*4+5});
+ if(cyc().length>1){row(['Fase','Quote misurate','Quote OK / NO','Foto','Esito'],{fill:acc,color:[255,255,255],b:1});
+ cyc().forEach(p=>{const d=phData(p),ms=d.misure.map(stat).filter(s=>s.n&&s.ok!=null),ko=ms.filter(s=>!s.ok).length;row([p.n,String(ms.length),`${ms.length-ko} / ${ko}`,String(d.photos.length),d.esito?ESITO_TXT[d.esito]:'-'])})}
+ y+=3;
+ [['Relazione tra le fasi',S.rel],['Azioni correttive',S.azioni]].filter(x=>(x[1]||'').trim()).forEach(([t,v])=>{H2(t);const l=txt(v||'-',CW);need(l.length*4+4);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text(l,MG,y+3);y+=l.length*4+5});
  // footer
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120);doc.text(`Bertazzoni S.p.A. - Report di controllo - pag. ${i}/${n}`,PW/2,PH_-7,{align:'center'})}
  const nm=(S.gen.f1||S.gen.f0||'stampo').replace(/[^\w\-]+/g,'_').slice(0,30);
  const blob=doc.output('blob');return new File([blob],`Report_controllo_${nm}_${S.gen.data||''}.pdf`,{type:'application/pdf'});
  function photosPdf(title,list,pre,newPage){if(!list.length)return;if(newPage){doc.addPage();y=MG;H1(title)}else{need(20);H2(title)}
-  const gap=4,pw=(CW-gap)/2;let col=0,rowH=0,y0=y;
-  list.forEach(({p,n})=>{const ih=Math.min(pw*p.h/p.w,70),iw=ih*p.w/p.h;const capL=txt(`${pre}${n}${p.pz?' ('+p.pz+')':''}${p.cap?' - '+p.cap:''}`,pw,{s:8});const bh=ih+capL.length*3.6+3;
+  const gap=4,pw=(CW-2*gap)/3;let col=0,rowH=0,y0=y;
+  list.forEach(({p,n})=>{const ih=Math.min(pw*p.h/p.w,52),iw=ih*p.w/p.h;const capL=txt(`${pre}${n}${p.pz?' ('+p.pz+')':''}${p.cap?' - '+p.cap:''}`,pw,{s:8});const bh=ih+capL.length*3.6+3;
    if(col===0){need(bh);y0=y;rowH=0}
    const x=MG+col*(pw+gap);try{doc.addImage(p.data,'JPEG',x+(pw-iw)/2,y0,iw,ih)}catch(e){}doc.setDrawColor(190);doc.setLineWidth(.2);doc.rect(x,y0,pw,ih);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(30);doc.text(capL,x,y0+ih+3.6);
-   rowH=Math.max(rowH,bh);col++;if(col===2){y=y0+rowH+3;col=0}});
-  if(col===1)y=y0+rowH+3}
+   rowH=Math.max(rowH,bh);col++;if(col===3){y=y0+rowH+3;col=0}});
+  if(col>0)y=y0+rowH+3}
 }
 
 
