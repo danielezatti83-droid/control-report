@@ -589,7 +589,7 @@ const EXTRA={
 };
 PH.forEach(p=>p.checks.push(...(EXTRA[p.k]||[])));
 const GEN=['Particolare / descrizione','Codice','Disegno n. / rev.','Stampo n.','Operatore / presenti','Motivo delle prove','Rif. ordine / lotto','Materiale (tipo / qualità)','Spessore nominale [mm]','Spessore misurato [mm]','Lotto / certificato','Strumenti di misura (id. / taratura)','Reparto / linea','Referente del controllo'];
-const tabsList=()=>[['gen','Generali'],['quote','Quote'],...cyc().map(p=>[p.k,p.n]),['reg','Regolazioni'],['rep','Report']];
+const tabsList=()=>[['gen','Generali'],['quote','Quote'],...cyc().map(p=>[p.k,p.n]),['reg','Azioni correttive'],['rep','Report']];
 const ESITI=[['ok','OK'],['ri','Con riserva'],['ko','NO']];
 const ESITO_TXT={ok:'OK',ri:'OK con riserva',ko:'NO'};
 
@@ -716,21 +716,21 @@ function vPhase(k){const p=PH.find(x=>x.k===k),d=phData(p);
  <button class="btn p" data-a="addmq" data-k="${k}" style="width:100%;margin-top:10px">＋ Aggiungi quota</button></div>
  <div class="card"><h2>Foto</h2>${photosHtml(k)}</div>
  <div class="card"><h2>Esito fase</h2><div class="seg">${ESITI.map(([c,t])=>`<button class="${d.esito===c?'on '+c:''}" data-a="esito" data-k="${k}" data-v="${c}">${t}</button>`).join('')}</div><label>Note</label><textarea data-a="note" data-k="${k}">${esc(d.note)}</textarea></div>`}
-function vReg(){return `<div class="card"><h2>Registro delle regolazioni</h2><p class="hint" style="margin:0 0 6px">Una modifica per volta, in ordine cronologico. La fase è scelta tra le lavorazioni del ciclo.</p>
+function vReg(){return `<div class="card"><h2>Registro delle azioni correttive</h2><p class="hint" style="margin:0 0 6px">Un'azione per volta, in ordine cronologico. La fase è scelta tra le lavorazioni del ciclo.</p>
  ${S.reg.map((r,i)=>`<div class="mq"><div class="g2"><div><label style="margin-top:0">Fase</label><select data-a="rg" data-i="${i}" data-f="fase">${[...new Set([...cyc().map(p=>p.n),r.fase].filter(Boolean))].map(x=>`<option ${r.fase===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label style="margin-top:0">Foto (rif.)</label><input type="text" value="${esc(r.foto)}" data-a="rg" data-i="${i}" data-f="foto" placeholder="es. F3"></div></div>
  <label>Parametro modificato (da → a)</label><input type="text" value="${esc(r.param)}" data-a="rg" data-i="${i}" data-f="param">
  <label>Effetto osservato sul pezzo</label><input type="text" value="${esc(r.eff)}" data-a="rg" data-i="${i}" data-f="eff">
  <label>Migliora?</label><select data-a="rg" data-i="${i}" data-f="ok">${['','Sì','No','Invariato'].map(x=>`<option ${r.ok===x?'selected':''}>${x}</option>`).join('')}</select>
  <div style="margin-top:8px;text-align:right"><button class="btn d s" data-a="delrg" data-i="${i}">Elimina</button></div></div>`).join('')}
- <button class="btn p" data-a="addrg" style="width:100%;margin-top:10px">＋ Aggiungi regolazione</button></div>`}
+ <button class="btn p" data-a="addrg" style="width:100%;margin-top:10px">＋ Aggiungi azione correttiva</button></div>`}
 function vRep(){const rows=cyc().map(p=>{const d=phData(p),ms=d.misure.map(stat).filter(s=>s.n&&s.ok!=null);const ko=ms.filter(s=>!s.ok).length;
  return `<tr><td><b>${p.n}</b></td><td>${ms.length}</td><td>${ms.length-ko}/${ko}</td><td>${d.photos.length}</td><td>${d.esito?ESITO_TXT[d.esito]:'–'}</td></tr>`}).join('');
  const sm=summ();
  return `<div class="eg ${sm.eg||'n'}"><div class="big">Esito generale: ${sm.eg?EG_TXT[sm.eg]:'da definire'}</div><div style="font-size:13px;margin-top:2px">${sm.nph} fasi · ${sm.nd} difetti · ${sm.np} foto · ${sm.bad.length} quote fuori tolleranza</div>${sm.bad.length?`<ul>${sm.bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<label>Esito generale (automatico, modificabile)</label><select data-a="eg"><option value="" ${!S.esitoGen?'selected':''}>Automatico</option><option value="ok" ${S.esitoGen==='ok'?'selected':''}>OK</option><option value="ri" ${S.esitoGen==='ri'?'selected':''}>OK con riserva</option><option value="ko" ${S.esitoGen==='ko'?'selected':''}>NON OK</option></select></div>
- <div class="card"><h2>Riepilogo</h2><table class="sum"><tr><th>Fase</th><th>Quote</th><th>OK/NO</th><th>Foto</th><th>Esito</th></tr>${rows}</table><p class="hint">Foto aggiuntive: ${S.extra.length} · Regolazioni: ${S.reg.length}</p></div>
+ <div class="card"><h2>Riepilogo</h2><table class="sum"><tr><th>Fase</th><th>Quote</th><th>OK/NO</th><th>Foto</th><th>Esito</th></tr>${rows}</table><p class="hint">Foto aggiuntive: ${S.extra.length} · Azioni correttive registrate: ${S.reg.length}</p></div>
  <div class="card"><h2>Foto aggiuntive</h2>${photosHtml('extra')}</div>
- <div class="card"><h2>Relazione tra le fasi</h2><textarea data-a="rel" placeholder="Il grezzo influisce sull'imbutitura? L'imbutito sulla piegatura?">${esc(S.rel)}</textarea><label>Azioni correttive</label><textarea data-a="azioni">${esc(S.azioni)}</textarea></div>
- <div class="card"><h2>Genera report (codice selezionato)</h2><div class="row"><button class="btn p" data-a="pdf">📄 Crea PDF</button><button class="btn" data-a="share">📤 Condividi PDF</button></div><div class="row" style="margin-top:8px"><button class="btn" data-a="pdfall">📚 PDF di tutti i codici</button></div><p class="hint">Il PDF include dati, parametri, controlli, tabelle misure, foto con didascalia, regolazioni e riepilogo. Tutto resta sul telefono.</p></div>`}
+ <div class="card"><h2>Relazione tra le fasi</h2><textarea data-a="rel" placeholder="Il grezzo influisce sull'imbutitura? L'imbutito sulla piegatura?">${esc(S.rel)}</textarea><label>Azioni correttive da intraprendere</label><textarea data-a="azioni">${esc(S.azioni)}</textarea></div>
+ <div class="card"><h2>Genera report (codice selezionato)</h2><div class="row"><button class="btn p" data-a="pdf">📄 Crea PDF</button><button class="btn" data-a="share">📤 Condividi PDF</button></div><div class="row" style="margin-top:8px"><button class="btn" data-a="pdfall">📚 PDF di tutti i codici</button></div><p class="hint">Il PDF include dati, parametri, controlli, tabelle misure, foto con didascalia, registro delle azioni correttive e riepilogo. Tutto resta sul telefono.</p></div>`}
 function render(){if(!tabsList().some(t=>t[0]===tab))tab='gen';document.getElementById('nav').innerHTML=tabsList().map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}">${n}</button>`).join('');
  const y=window.scrollY;document.getElementById('main').innerHTML=tab==='gen'?vGen():tab==='reg'?vReg():tab==='quote'?vQuote():tab==='rep'?vRep():vPhase(tab);window.scrollTo(0,y);bkBanner()}
 
@@ -921,8 +921,8 @@ async function makePdfCur(){toast('Creo il PDF…');await new Promise(r=>setTime
   if(d.note){const l=txt(d.note,CW);need(l.length*4+4);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text(l,MG,y+3);y+=l.length*4+3}
   {const linked=new Set(Object.values(d.links||{}).flat());const rest=d.photos.map((p,i)=>({p,n:i+1})).filter(x=>!linked.has(x.p.id));photosPdf(linked.size?'Altre foto':'Foto',rest,'F')}});
  if(dw){need(70);y+=1;H1('Disegno di riferimento');const mh=Math.min(125,CW*dw.h/dw.w),iw=mh*dw.w/dw.h;need(mh+4);try{doc.addImage(dw.data,'JPEG',MG,y,iw,mh)}catch(e){}doc.setDrawColor(190);doc.setLineWidth(.2);doc.rect(MG,y,iw,mh);y+=mh+3}
- // regolazioni
- if(S.reg.length){need(40);y+=1;H1('Registro delle regolazioni');const cws=[8,22,52,58,15,CW-8-22-52-58-15];
+ // registro azioni correttive
+ if(S.reg.length){need(40);y+=1;H1('Registro delle azioni correttive');const cws=[8,22,52,58,15,CW-8-22-52-58-15];
   const row=(c,o={})=>{const ls=c.map((t,j)=>txt(t,cws[j]-2,{b:o.b,s:8}));const h=Math.max(6,...ls.map(l=>l.length*3.8+2.4));need(h);let x=MG;c.forEach((t,j)=>{doc.setDrawColor(150);doc.setLineWidth(.15);if(o.fill){doc.setFillColor(...o.fill);doc.rect(x,y,cws[j],h,'FD')}else doc.rect(x,y,cws[j],h);doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(8);doc.setTextColor(...(o.color||[0,0,0]));doc.text(ls[j],x+1,y+3.7);x+=cws[j]});y+=h};
   row(['N','Fase','Parametro (da -> a)','Effetto sul pezzo','Foto','Migliora?'],{fill:acc,color:[255,255,255],b:1});
   S.reg.forEach((r,i)=>row([String(i+1),r.fase,r.param,r.eff,r.foto,r.ok]))}
@@ -935,7 +935,7 @@ async function makePdfCur(){toast('Creo il PDF…');await new Promise(r=>setTime
  if(cyc().length>1){row(['Fase','Quote misurate','Quote OK / NO','Foto','Esito'],{fill:acc,color:[255,255,255],b:1});
  cyc().forEach(p=>{const d=phData(p),ms=d.misure.map(stat).filter(s=>s.n&&s.ok!=null),ko=ms.filter(s=>!s.ok).length;row([p.n,String(ms.length),`${ms.length-ko} / ${ko}`,String(d.photos.length),d.esito?ESITO_TXT[d.esito]:'-'])})}
  y+=3;
- [['Relazione tra le fasi',S.rel],['Azioni correttive',S.azioni]].filter(x=>(x[1]||'').trim()).forEach(([t,v])=>{H2(t);const l=txt(v||'-',CW);need(l.length*4+4);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text(l,MG,y+3);y+=l.length*4+5});
+ [['Relazione tra le fasi',S.rel],['Azioni correttive da intraprendere',S.azioni]].filter(x=>(x[1]||'').trim()).forEach(([t,v])=>{H2(t);const l=txt(v||'-',CW);need(l.length*4+4);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text(l,MG,y+3);y+=l.length*4+5});
  // footer
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120);doc.text(`Bertazzoni S.p.A. - Report di controllo - pag. ${i}/${n}`,PW/2,PH_-7,{align:'center'})}
  const nm=(S.gen.f1||S.gen.f0||'stampo').replace(/[^\w\-]+/g,'_').slice(0,30);
