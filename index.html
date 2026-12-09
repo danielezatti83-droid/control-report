@@ -1092,5 +1092,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  S=R.list[R.cur];
  lastBk=(await DB.get('lastBk'))||0;lastChg=(await DB.get('lastChg'))||0;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();render();renderCodes();bkStatus()})();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
