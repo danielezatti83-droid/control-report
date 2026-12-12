@@ -290,6 +290,24 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 .seg button.on.ko{background:#FF3B30!important;color:#fff!important;border-color:#FF3B30!important}
 .fabb{padding:15px 22px;font-size:16px}
 .chk{min-height:52px}
+
+.dtg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.dt{border:0;border-radius:14px;background:#fff;min-height:68px;padding:10px 12px;font-size:14.5px;text-align:left;color:#000;box-shadow:0 0 0 .5px #C7C7CC;display:flex;align-items:center}
+.dt.on{background:#FFE5E3;box-shadow:0 0 0 2px #FF3B30;font-weight:500}
+.dt.alt{color:#007AFF;font-weight:500}
+.dt.none{grid-column:1/-1;min-height:56px;font-weight:500}.dt.none.onok{background:#E3F6E8;box-shadow:0 0 0 2px #34C759}
+.dt2{position:relative;display:block}.dt2 .dt{width:100%;height:100%}.dx{position:absolute;top:4px;right:4px;border:0;background:#EEE;border-radius:99px;width:24px;height:24px;font-size:12px;color:#666}
+.dtit{font-weight:600;font-size:15px;padding:12px 0 2px}
+.esbar{position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom));z-index:55;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px 10px;background:#F2F2F7;border-top:.5px solid #C7C7CC}
+.esbar button{min-height:54px;border:0;border-radius:14px;font-size:16px;font-weight:600;background:#fff;color:#333;box-shadow:0 0 0 .5px #C7C7CC,0 2px 8px rgba(0,0,0,.12)}
+.esbar button.on.ok{background:#34C759;color:#fff}.esbar button.on.ri{background:#FF9500;color:#fff}.esbar button.on.ko{background:#FF3B30;color:#fff}
+body.ctl{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
+body.ctl .fab{bottom:calc(142px + env(safe-area-inset-bottom))!important}
+header{background:#111!important}
+header select#cs,header #cs{color:#fff!important;background:transparent!important}
+header #hdesc{color:#bbb!important}
+header small#saved{color:#bbb!important}
+header #bk{color:#4DA3FF!important}
 </style>
 </head>
 <body>
@@ -917,15 +935,15 @@ function vPhase(k){const p=PH.find(x=>x.k===k),d=phData(p);
  p.checks.forEach((q,i)=>{if(d.checks[i])chosen.push({key:i,name:q,html:czHtml(k,i,d)})});
  cust.forEach(n=>{const key='c_'+n;if(d.checks[key])chosen.push({key,name:n+' <i style="color:var(--mut);font-size:12px">(personalizzato)</i>',html:czHtml(k,key,d)})});
  const nsel=chosen.length+(d.checks.altro?1:0);
- const opts=[];p.checks.forEach((q,i)=>{if(!d.checks[i])opts.push(`<button class="ddo" data-a="ddpick" data-k="${k}" data-i="${i}">${q}</button>`)});
- cust.forEach(n=>{const key='c_'+n;if(!d.checks[key])opts.push(`<span class="ddo2"><button class="ddo" data-a="ddpick" data-k="${k}" data-i="${esc(key)}">${esc(n)} <i style="color:var(--mut);font-size:12px">(personalizzato)</i></button><button class="btn d s" data-a="cdel" data-k="${k}" data-n="${esc(n)}">✕</button></span>`)});
- const dd=ddOpen?`<div class="ddp"><input type="search" class="ddq" placeholder="Cerca difetto…" data-a="ddq"><div class="ddl"><button class="ddo ${d.nodef?'sel':''}" data-a="ddnone" data-k="${k}"><b>Nessun difetto da segnalare</b></button>${opts.join('')}<button class="ddo" data-a="ddpick" data-k="${k}" data-i="altro">＋ Altro difetto (scrivilo)</button></div></div>`:'';
- return `<div class="card"><h2>Difetti riscontrati</h2><button class="ddh" data-a="ddtog"><span>${d.nodef?'Nessun difetto da segnalare':nsel?nsel+(nsel===1?' difetto scelto':' difetti scelti'):'Nessun difetto scelto'}</span><span class="ddb">Aggiungi ${ddOpen?'▴':'▾'}</span></button>${dd}
- ${chosen.map(c=>`<div style="border-bottom:1px solid #eef0f3"><label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0;border:0"><input type="checkbox" checked data-a="chk" data-k="${k}" data-i="${esc(String(c.key))}"><span>${c.name}</span></label>${c.html}</div>`).join('')}
- ${d.checks.altro?`<div><label class="chk" style="font-size:15px;color:inherit;font-weight:400;margin:0;border:0"><input type="checkbox" checked data-a="chk" data-k="${k}" data-i="altro"><span>Altri difetti</span></label><input type="text" style="margin:2px 0 8px" placeholder="Descrivi il difetto riscontrato" value="${esc(d.altro||'')}" data-a="altro" data-k="${k}"><button class="btn s" data-a="csave" data-k="${k}" style="margin:0 0 8px">＋ Salva nell'elenco di questa lavorazione</button>${czHtml(k,'altro',d)}</div>`:''}
- <p class="hint">Scegli i difetti dalla tendina: restano qui sotto con cause e foto collegate. Per toglierne uno, togli la spunta.</p></div>
+ const tl=[];p.checks.forEach((q,i)=>tl.push(`<button class="dt ${d.checks[i]?'on':''}" data-a="dtile" data-k="${k}" data-i="${i}">${q}</button>`));
+ cust.forEach(n=>{const key='c_'+n;tl.push(`<span class="dt2"><button class="dt ${d.checks[key]?'on':''}" data-a="dtile" data-k="${k}" data-i="${esc(key)}">${esc(n)}</button><button class="dx" data-a="cdel" data-k="${k}" data-n="${esc(n)}" aria-label="Elimina dall'elenco">✕</button></span>`)});
+ tl.push(`<button class="dt alt ${d.checks.altro?'on':''}" data-a="dtile" data-k="${k}" data-i="altro">＋ Altro difetto</button>`);tl.push(`<button class="dt none ${d.nodef?'onok':''}" data-a="ddnone" data-k="${k}">Nessun difetto da segnalare</button>`);
+ return `<div class="card"><h2>Difetti riscontrati</h2><div class="dtg">${tl.join('')}</div>
+ ${chosen.map(c=>`<div style="border-bottom:1px solid #eef0f3"><div class="dtit">${c.name}</div>${c.html}</div>`).join('')}
+ ${d.checks.altro?`<div><div class="dtit">Altri difetti</div><input type="text" style="margin:2px 0 8px" placeholder="Descrivi il difetto riscontrato" value="${esc(d.altro||'')}" data-a="altro" data-k="${k}"><button class="btn s" data-a="csave" data-k="${k}" style="margin:0 0 8px">＋ Salva nell'elenco di questa lavorazione</button>${czHtml(k,'altro',d)}</div>`:''}
+ <p class="hint">Tocca un difetto per sceglierlo: sotto compaiono cause e foto collegate. Toccalo di nuovo per toglierlo.</p></div>
  <div class="card"><h2>Foto</h2>${photosHtml(k)}</div>
- <div class="card"><h2>Esito fase</h2><div class="seg">${ESITI.map(([c,t])=>`<button class="${d.esito===c?'on '+c:''}" data-a="esito" data-k="${k}" data-v="${c}">${t}</button>`).join('')}</div><label>Note</label><textarea data-a="note" data-k="${k}">${esc(d.note)}</textarea></div>`}
+ <div class="card"><h2>Note della lavorazione</h2><label>Note</label><textarea data-a="note" data-k="${k}">${esc(d.note)}</textarea></div>`}
 function subHtml(){if(!S.cycle.length)return '';const c=camp(),st=sampStates(),k=getPh();
  const chips=cyc().map(p=>{const d=S.ph[p.k],n=Object.values(d.checks).filter(Boolean).length;return `<span class="chp ${p.k===k?'on':''}" data-a="cph" data-k="${p.k}">${p.n}${n?`<i class="bdg">${n}</i>`:''}</span>`}).join('');
  const tiles=st.map((x,i)=>`<span class="smp ${x.es||'nn'} ${i===c.cur?'cur':''}" data-a="cmp" data-i="${i}">${i+1}</span>`).join('');
@@ -935,7 +953,7 @@ function vCtl(){if(!S.cycle.length)return `<div class="card"><h2>Controllo</h2><
  const k=getPh(),c=camp(),cur=c.es[c.cur]||'';
  const top=`<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 4px 0"><b style="font-size:14px;font-weight:600">Campione ${c.cur+1} di ${c.n}</b>${c.cur>0?`<button class="lnkb" data-a="cmpcopy">Copia difetti dal campione ${c.cur}</button>`:''}</div>`;
  const esc2=`<div class="card"><h2>Esito del campione ${c.cur+1}</h2><div class="seg">${[['','Automatico'],['ok','OK'],['ri','Da rivedere'],['ko','KO']].map(([v,t])=>`<button class="${cur===v?'on '+v:''}" data-a="cmpes" data-v="${v}">${t}</button>`).join('')}</div>${c.n>1?`<div class="row" style="margin-top:10px"><button class="btn s d" data-a="cmpdel">Elimina l'ultimo campione (${c.n})</button></div>`:''}</div>`;
- return fabHtml(k)+top+vPhase(k).replace('<h2>Difetti riscontrati</h2>','<h2>Difetti riscontrati · '+PH.find(x=>x.k===k).n+'</h2>')+esc2}
+ return fabHtml(k)+`<div class="esbar">${ESITI.map(([c,t])=>`<button class="${S.ph[k].esito===c?'on '+c:''}" data-a="esito" data-k="${k}" data-v="${c}">${t}</button>`).join('')}</div>`+top+vPhase(k).replace('<h2>Difetti riscontrati</h2>','<h2>Difetti riscontrati · '+PH.find(x=>x.k===k).n+'</h2>')+esc2}
 function vSamples(){const c=camp(),st=sampStates();return `<div class="card"><h2>Esito per campione</h2><div class="sgrid">${st.map((x,i)=>`<button class="stl ${x.es||'nn'}" data-a="cmpgo" data-i="${i}"><b>${i+1}</b><span>${x.es==='ok'?'OK':x.es==='ri'?'rivedere':x.es==='ko'?'KO':'–'}</span></button>`).join('')}</div><p class="hint">Tocca un campione per aprirlo. Senza esito impostato, viene calcolato dai difetti spuntati.</p><div class="row"><button class="btn s" data-a="cmpallok">Tutti OK</button><button class="btn s" data-a="cmpadd2">＋ Aggiungi campione</button></div></div>`}
 function vEsito(){return vRep().replace('<div class="card"><h2>Genera report',vSamples()+vReg()+`<div class="card gc"><div class="gr"><label>Redatto da</label><input type="text" placeholder="Nome e cognome" value="${esc(S.gen.f4||'')}" data-a="gen" data-f="f4"></div></div>`+'<div class="card"><h2>Genera report')}
 function vReg(){return `<div class="card"><h2>Registro delle azioni correttive</h2><p class="hint" style="margin:0 0 6px">Un'azione per volta, in ordine cronologico. La fase è scelta tra le lavorazioni del ciclo.</p>
@@ -1058,6 +1076,7 @@ M.addEventListener('click',async e=>{const b=e.target.closest('button[data-a],.c
  if(a==='ddtog'){ddOpen=!ddOpen;render();return}
  if(a==='fabtog'){fabOpen=!fabOpen;render();return}
  if((a==='cam'||a==='gal')&&fabOpen){fabOpen=false}
+ if(a==='dtile'){const d=S.ph[k],ix=b.dataset.i;d.checks[ix]=!d.checks[ix];if(d.checks[ix])d.nodef=false;save();render();return}
  if(a==='ddpick'){const d=S.ph[k],ix=b.dataset.i;d.checks[ix]=true;d.nodef=false;ddOpen=false;save();render();return}
  if(a==='ddnone'){const d=S.ph[k];if(!d.nodef&&Object.values(d.checks).some(Boolean)&&!confirm('Togliere i difetti già scelti?'))return;d.checks={};d.nodef=true;ddOpen=false;save();render();return}
  
