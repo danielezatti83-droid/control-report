@@ -834,7 +834,7 @@ function statHtml(m){const s=stat(m);if(!s.n)return'<span class="badge n">nessun
 // ---------- viste ----------
 function photosHtml(key){const list=key==='extra'?S.extra:S.ph[key].photos;
  return `<div class="row"><button class="btn p" data-a="cam" data-k="${key}">📷 Scatta foto</button><button class="btn" data-a="gal" data-k="${key}">🖼 Dalla galleria</button></div>
- <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X'+(i+1):phL(i,list.length,key)} · ${esc(p.t||'')}</span><span><button class="btn s" data-a="ann" data-k="${key}" data-i="${i}">✏️ Annota</button> <button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></span></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"><select data-a="pz" data-k="${key}" data-i="${i}"><option value="">Pezzo: –</option>${[...Array(10)].map((_,j)=>`<option ${(p.pz||'').replace(/^P(\d+)$/,'n.$1')==='n.'+(j+1)?'selected':''}>n.${j+1}</option>`).join('')}</select></div></div>`).join('')}</div>`}
+ <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X'+(i+1):phL(i,list.length,key)} · ${esc(p.t||'')}</span><span><button class="btn s" data-a="ann" data-k="${key}" data-i="${i}">✏️ Annota</button> <button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></span></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"></div></div>`).join('')}</div>`}
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const tipHidden=()=>{try{return localStorage.getItem('tipHome')==='1'}catch(e){return false}};
@@ -1163,7 +1163,7 @@ const cards=pairs=>{const n=3,gap=3,w=(CW-gap*(n-1))/n;for(let i=0;i<pairs.lengt
  const blob=doc.output('blob');return new File([blob],`Report_controllo_${nm}_${S.gen.data||''}.pdf`,{type:'application/pdf'});
  function photosPdf(title,list,pre,newPage){if(!list.length)return;if(newPage){doc.addPage();y=MG;H1(title)}else{need(20);H2(title)}
   const gap=4,pw=(CW-2*gap)/3;let col=0,rowH=0,y0=y;
-  list.forEach(({p,n})=>{const ih=Math.min(pw*p.h/p.w,52),iw=ih*p.w/p.h;const capL=txt(`${typeof pre==='function'?pre(n):pre+n}${p.pz?' ('+String(p.pz).replace(/^P(\d+)$/,'n.$1')+')':''}${p.cap?' - '+p.cap:''}`,pw,{s:8});const bh=ih+capL.length*3.6+3;
+  list.forEach(({p,n})=>{const ih=Math.min(pw*p.h/p.w,52),iw=ih*p.w/p.h;const capL=txt(`${typeof pre==='function'?pre(n):pre+n}${p.cap?' - '+p.cap:''}`,pw,{s:8});const bh=ih+capL.length*3.6+3;
    if(col===0){need(bh);y0=y;rowH=0}
    const x=MG+col*(pw+gap);try{doc.addImage(p.data,'JPEG',x+(pw-iw)/2,y0,iw,ih)}catch(e){}doc.setDrawColor(190);doc.setLineWidth(.2);doc.rect(x,y0,pw,ih);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(30);doc.text(capL,x,y0+ih+3.6);
    rowH=Math.max(rowH,bh);col++;if(col===3){y=y0+rowH+3;col=0}});
