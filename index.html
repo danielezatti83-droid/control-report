@@ -834,7 +834,7 @@ function statHtml(m){const s=stat(m);if(!s.n)return'<span class="badge n">nessun
 // ---------- viste ----------
 function photosHtml(key){const list=key==='extra'?S.extra:S.ph[key].photos;
  return `<div class="row"><button class="btn p" data-a="cam" data-k="${key}">📷 Scatta foto</button><button class="btn" data-a="gal" data-k="${key}">🖼 Dalla galleria</button></div>
- <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X'+(i+1):phL(i,list.length)} · ${esc(p.t||'')}</span><span><button class="btn s" data-a="ann" data-k="${key}" data-i="${i}">✏️ Annota</button> <button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></span></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"><select data-a="pz" data-k="${key}" data-i="${i}"><option value="">Pezzo: –</option>${[...Array(10)].map((_,j)=>`<option ${p.pz==='P'+(j+1)?'selected':''}>P${j+1}</option>`).join('')}</select></div></div>`).join('')}</div>`}
+ <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X'+(i+1):phL(i,list.length)} · ${esc(p.t||'')}</span><span><button class="btn s" data-a="ann" data-k="${key}" data-i="${i}">✏️ Annota</button> <button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></span></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"><select data-a="pz" data-k="${key}" data-i="${i}"><option value="">Pezzo: –</option>${[...Array(10)].map((_,j)=>`<option ${(p.pz||'').replace(/^P(\d+)$/,'n.$1')==='n.'+(j+1)?'selected':''}>n.${j+1}</option>`).join('')}</select></div></div>`).join('')}</div>`}
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const tipHidden=()=>{try{return localStorage.getItem('tipHome')==='1'}catch(e){return false}};
@@ -865,7 +865,7 @@ function vGen(){const sel=S.cycle;
 const mvSel=(k,i)=>`<div style="margin-bottom:6px"><label style="margin-top:0">Lavorazione</label><select data-a="mqmove" data-k="${k}" data-i="${i}">${cyc().map(p=>`<option value="${p.k}" ${p.k===k?'selected':''}>${p.n}</option>`).join('')}</select></div>`;
 function mqCard(k,i,m,move){return `<div class="mq">${move?mvSel(k,i):''}<div style="display:grid;grid-template-columns:66px 1fr;gap:0 10px"><div><label style="margin-top:0">Rif.</label><input type="text" maxlength="3" value="${esc(m.l||'')}" data-a="mq" data-k="${k}" data-i="${i}" data-f="l" style="text-transform:uppercase;font-weight:800;text-align:center"></div><div><label style="margin-top:0">Quota / caratteristica</label><input type="text" value="${esc(m.q)}" data-a="mq" data-k="${k}" data-i="${i}" data-f="q"></div></div>
  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px"><div><label>Nominale</label><input type="text" inputmode="decimal" value="${esc(m.nom)}" data-a="mq" data-k="${k}" data-i="${i}" data-f="nom"></div><div><label>Tol. +</label><input type="text" inputmode="decimal" value="${esc(m.tp??'')}" data-a="mq" data-k="${k}" data-i="${i}" data-f="tp"></div><div><label>Tol. −</label><input type="text" inputmode="decimal" value="${esc(m.tm??'')}" data-a="mq" data-k="${k}" data-i="${i}" data-f="tm"></div></div>
- <div class="pz">${m.v.map((x,j)=>`<div><span>P${j+1}</span><input type="number" step="any" inputmode="decimal" value="${esc(x)}" class="${isBad(m,x)?'bad':''}" data-a="mv" data-k="${k}" data-i="${i}" data-j="${j}"></div>`).join('')}</div>
+ <div class="pz">${m.v.map((x,j)=>`<div><span>n.${j+1}</span><input type="number" step="any" inputmode="decimal" value="${esc(x)}" class="${isBad(m,x)?'bad':''}" data-a="mv" data-k="${k}" data-i="${i}" data-j="${j}"></div>`).join('')}</div>
  <div class="st" id="st-${k}-${i}">${statHtml(m)}</div><div style="margin-top:8px;text-align:right"><button class="btn d s" data-a="delmq" data-k="${k}" data-i="${i}">Elimina quota</button></div></div>`}
 let qdest='';
 const destKey=()=>{if(!S.cycle.includes(qdest))qdest=S.cycle[0]||'';return qdest};
@@ -1126,7 +1126,7 @@ async function makePdfCur(){toast('Creo il PDF…');await new Promise(r=>setTime
   const mis=si===0?d.misure.filter(m=>m.v.some(x=>String(x).trim()!=='')):[];
   if(mis.length){H2('Misure su 10 pezzi');
   {const cws=[28,11,17,...Array(10).fill(8.6),9,9,9,0];cws[cws.length-1]=CW-cws.slice(0,-1).reduce((a,b)=>a+b,0);
-   const hdr=['Quota','Nom.','Tol.',...[...Array(10)].map((_,j)=>'P'+(j+1)),'Min','Max','Media','Esito'];
+   const hdr=['Quota','Nom.','Tol.',...[...Array(10)].map((_,j)=>'n.'+(j+1)),'Min','Max','Media','Esito'];
    const row=(cells,o={})=>{let x=MG;const hh=o.h||6;cells.forEach((c,j)=>{doc.setDrawColor(150);doc.setLineWidth(.15);if(o.fill){doc.setFillColor(...o.fill);doc.rect(x,y,cws[j],hh,'FD')}else doc.rect(x,y,cws[j],hh);const bad=o.bad&&o.bad[j];doc.setFont('helvetica',o.b||bad?'bold':'normal');doc.setFontSize(j===2&&!o.fill?6.3:(o.s||7.5));doc.setTextColor(...(o.color||(bad?[179,38,30]:[0,0,0])));const t=fix(c);if(j===0)doc.text(doc.splitTextToSize(t,cws[j]-1.5).slice(0,2),x+1,y+2.8);else doc.text(t,x+cws[j]/2,y+hh/2+1,{align:'center'});x+=cws[j]});y+=hh};
    need(14);row(hdr,{fill:acc,color:[255,255,255],b:1,s:7});
    mis.forEach(m=>{const s=stat(m);need(8);const vals=m.v.map(x=>x===''?'':String(x));const bad=[0,0,0,...m.v.map(x=>x!==''&&isBad(m,x)),0,0,0,0];
@@ -1157,7 +1157,7 @@ async function makePdfCur(){toast('Creo il PDF…');await new Promise(r=>setTime
  const blob=doc.output('blob');return new File([blob],`Report_controllo_${nm}_${S.gen.data||''}.pdf`,{type:'application/pdf'});
  function photosPdf(title,list,pre,newPage){if(!list.length)return;if(newPage){doc.addPage();y=MG;H1(title)}else{need(20);H2(title)}
   const gap=4,pw=(CW-2*gap)/3;let col=0,rowH=0,y0=y;
-  list.forEach(({p,n})=>{const ih=Math.min(pw*p.h/p.w,52),iw=ih*p.w/p.h;const capL=txt(`${typeof pre==='function'?pre(n):pre+n}${p.pz?' ('+p.pz+')':''}${p.cap?' - '+p.cap:''}`,pw,{s:8});const bh=ih+capL.length*3.6+3;
+  list.forEach(({p,n})=>{const ih=Math.min(pw*p.h/p.w,52),iw=ih*p.w/p.h;const capL=txt(`${typeof pre==='function'?pre(n):pre+n}${p.pz?' ('+String(p.pz).replace(/^P(\d+)$/,'n.$1')+')':''}${p.cap?' - '+p.cap:''}`,pw,{s:8});const bh=ih+capL.length*3.6+3;
    if(col===0){need(bh);y0=y;rowH=0}
    const x=MG+col*(pw+gap);try{doc.addImage(p.data,'JPEG',x+(pw-iw)/2,y0,iw,ih)}catch(e){}doc.setDrawColor(190);doc.setLineWidth(.2);doc.rect(x,y0,pw,ih);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(30);doc.text(capL,x,y0+ih+3.6);
    rowH=Math.max(rowH,bh);col++;if(col===3){y=y0+rowH+3;col=0}});
