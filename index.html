@@ -215,8 +215,6 @@ input:focus,select:focus,textarea:focus{background:#fff;box-shadow:0 0 0 2px #00
 /* ===== campioni + barra fissa ===== */
 #sub{display:none}
 body.ctl #sub{display:block}
-body.ctl header>div:not(#sub){display:none!important}
-body.ctl header h1{font-size:16px;margin:0 0 6px}
 .subw{padding:6px 0 8px}
 .chips2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chips2::-webkit-scrollbar{display:none}
@@ -236,12 +234,25 @@ body.ctl header h1{font-size:16px;margin:0 0 6px}
 .stl{border:0;border-radius:10px;padding:8px 0;display:flex;flex-direction:column;align-items:center;color:#fff;font:inherit}
 .stl b{font-size:16px;font-weight:600}.stl span{font-size:11px}
 .stl.ok{background:#34C759}.stl.ri{background:#FF9F0A}.stl.ko{background:#FF3B30}.stl.nn{background:#E5E5EA;color:#6D6D72}
+/* ===== intestazione compatta ===== */
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}
+.hcode{min-width:0;flex:1}
+#cs{font-size:18px!important;font-weight:700!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px 0 0!important;margin:0;width:auto!important;max-width:100%;color:#000!important;border-radius:0!important;line-height:1.2}
+#hdesc{font-size:12.5px;color:#6D6D72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px}
+.hr2{display:flex;align-items:center;gap:10px;flex:none}
+#bk{background:transparent;border:0;color:#007AFF;font:inherit;font-size:15px;display:flex;align-items:center;gap:6px;padding:6px 0}
+#bkdot{display:none;width:9px;height:9px;border-radius:50%;background:#FF9F0A}
+#bkm{display:none;position:absolute;right:12px;top:52px;width:250px;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.2);overflow:hidden;z-index:20}
+#bkm.open{display:block}
+#bkm #bkst{padding:12px 16px;font-size:13px;color:#3C3C43!important}
+.bmi{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:0.5px solid #E5E5EA;padding:13px 16px;font:inherit;font-size:15px;color:#007AFF;border-radius:0}
+.bmi.p{font-weight:500}.bmi.g{color:#6D6D72}
 </style>
 </head>
 <body>
 <header>
-  <h1>Report di controllo <span style="display:flex;gap:8px;align-items:center"><small id="saved">salvato</small><button id="bk" style="background:#fff;color:#1F3A5F;border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px">💾 Backup</button></span></h1><div style="display:flex;gap:6px;margin-bottom:6px"><select id="cs" style="flex:1;padding:8px;border-radius:8px;border:0;font-size:15px;font-weight:600;color:#1F3A5F"></select><button id="cadd" style="background:#fff;color:#1F3A5F;border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px">＋ Codice</button></div>
-  <div id="bkst" style="font-size:12px;padding:0 0 8px;opacity:.9"></div>
+  <div class="hrow"><div class="hcode"><select id="cs"></select><div id="hdesc"></div></div><div class="hr2"><small id="saved">salvato</small><button id="bk">Backup<i id="bkdot"></i></button></div></div>
+  <div id="bkm"><div id="bkst"></div><button class="bmi p" data-b="now">Crea backup ora</button><button class="bmi" data-b="rest">Ripristina backup</button><button class="bmi g" data-b="snz">Ricordamelo tra 1 ora</button></div>
   <nav id="nav"></nav><div id="sub"></div>
 </header>
 <div id="bkbn" style="max-width:760px;margin:0 auto;padding:12px calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))"></div>
@@ -951,7 +962,7 @@ document.getElementById('sub').addEventListener('click',e=>{const b=e.target.clo
  render();const el=document.querySelector('#sub .smp.cur');if(el)el.scrollIntoView({inline:'center',block:'nearest'});window.scrollTo(0,0)});
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('[data-a=tab]');if(b){tab=b.dataset.k;render();window.scrollTo(0,0)}});
 M.addEventListener('input',e=>{const t=e.target,a=t.dataset.a,k=t.dataset.k,i=+t.dataset.i;if(!a)return;
- if(a==='gen'){S.gen[t.dataset.f]=t.value;if(t.dataset.f==='f1')renderCodes();if(['f4','f12','f13','f15'].includes(t.dataset.f)){try{const o=opDef();o[t.dataset.f]=t.value;localStorage.setItem('opDef',JSON.stringify(o))}catch(e){}}}
+ if(a==='gen'){S.gen[t.dataset.f]=t.value;if(t.dataset.f==='f1'||t.dataset.f==='f0')renderCodes();if(['f4','f12','f13','f15'].includes(t.dataset.f)){try{const o=opDef();o[t.dataset.f]=t.value;localStorage.setItem('opDef',JSON.stringify(o))}catch(e){}}}
  else if(a==='par')S.ph[k].params[i]=t.value;
  else if(a==='note')S.ph[k].note=t.value;
  else if(a==='altro')S.ph[k].altro=t.value;
@@ -1142,20 +1153,20 @@ document.getElementById('ann').addEventListener('click',e=>{const b=e.target.clo
 let lastChg=0,snooze=0;
 function bkBanner(){const e=document.getElementById('bkbn');if(!e)return;const now=Date.now();let any=false;R.list.forEach(c=>{if(c.cycle.length&&(c.extra.length||PH.some(p=>{const d=c.ph[p.k];return d&&(d.photos.length||d.misure.length||Object.values(d.checks).some(Boolean))})))any=true});
  const need=any&&lastChg>lastBk&&(now-Math.max(lastBk,0))>30*60000&&now>snooze;
- e.innerHTML=need?`<div class="bn"><b>Backup consigliato.</b> ${lastBk?'Ci sono modifiche dopo l\'ultimo backup ('+Math.round((now-lastBk)/60000)+' min fa).':'Hai dati e foto ma nessun backup.'} I dati sono solo su questo telefono.<div class="row" style="margin-top:8px"><button class="btn p s" data-a="bkpnow">💾 Crea backup ora</button><button class="btn s" data-a="bksnz">Più tardi (1 ora)</button></div></div>`:''}
+ e.innerHTML='';const dot=document.getElementById('bkdot');if(dot)dot.style.display=need?'inline-block':'none'}
 document.getElementById('bkbn').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;if(b.dataset.a==='bkpnow')doBackup().then(bkBanner);else if(b.dataset.a==='bksnz'){snooze=Date.now()+3600000;bkBanner()}});
 setInterval(bkBanner,60000);
 
 // ---------- codici ----------
 const codeLabel=(c,i)=>(i+1)+'. '+((c.gen.f1||'').trim()||'(senza codice)');
-function renderCodes(){const sel=document.getElementById('cs');sel.innerHTML=R.list.map((c,i)=>`<option value="${i}" ${i===R.cur?'selected':''}>${esc(codeLabel(c,i))}</option>`).join('');document.getElementById('cadd').disabled=R.list.length>=MAXC;document.getElementById('cadd').style.opacity=R.list.length>=MAXC?.4:1}
-document.getElementById('cs').onchange=e=>{R.cur=+e.target.value;S=R.list[R.cur];tab='gen';save();render();renderCodes();window.scrollTo(0,0)};
-document.getElementById('cadd').onclick=()=>{if(R.list.length>=MAXC)return;R.list.push(blank());R.cur=R.list.length-1;S=R.list[R.cur];tab='gen';save();render();renderCodes();window.scrollTo(0,0);toast('Nuovo codice '+R.list.length+' di '+MAXC)};
+function renderCodes(){const sel=document.getElementById('cs');sel.innerHTML=R.list.map((c,i)=>`<option value="${i}" ${i===R.cur?'selected':''}>${esc(codeLabel(c,i))}</option>`).join('')+(R.list.length<MAXC?'<option value="new">＋ Nuovo codice</option>':'');document.getElementById('hdesc').textContent=(S.gen.f0||'').trim()}
+function addCode(){if(R.list.length>=MAXC)return;R.list.push(blank());R.cur=R.list.length-1;S=R.list[R.cur];tab='gen';save();render();renderCodes();window.scrollTo(0,0);toast('Nuovo codice '+R.list.length+' di '+MAXC)}
+document.getElementById('cs').onchange=e=>{if(e.target.value==='new'){addCode();return}R.cur=+e.target.value;S=R.list[R.cur];tab='gen';save();render();renderCodes();window.scrollTo(0,0)};
 // ---------- backup ----------
 let lastBk=0,dirtyAt=0;
 const _save=save;save=function(){if(!dirtyAt)dirtyAt=Date.now();lastChg=Date.now();DB.set('lastChg',lastChg);_save()};
 function bkStatus(){const e=document.getElementById('bkst');if(!e)return;const now=Date.now();
- if(!lastBk){e.textContent=dirtyAt?'⚠ Nessun backup ancora: tocca 💾 Backup':'Nessun backup';e.style.color=dirtyAt?'#ffd27a':'';return}
+ if(!lastBk){e.textContent=dirtyAt?'⚠ Nessun backup ancora':'Nessun backup';e.style.color=dirtyAt?'#ffd27a':'';return}
  const m=Math.floor((now-lastBk)/60000);const old=dirtyAt&&dirtyAt>lastBk&&(now-lastBk)>5*60000;
  e.textContent=(old?'⚠ ':'')+'Ultimo backup '+(m<1?'meno di 1 min':m+' min')+' fa'+(dirtyAt>lastBk?' · modifiche non salvate nel backup':' · tutto salvato');e.style.color=old?'#ffd27a':''}
 setInterval(bkStatus,15000);
@@ -1163,7 +1174,9 @@ async function doBackup(){const nm=(S.gen.f1||S.gen.f0||'stampo').replace(/[^\w\
  const f=new File([JSON.stringify({v:2,saved:d.toISOString(),root:R})],`Backup_report_${R.list.length}codici_${ts}.json`,{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name})}else downloadFile(f)}catch(e){if(e.name==='AbortError')return;downloadFile(f)}
  lastBk=Date.now();await DB.set('lastBk',lastBk);bkStatus();bkBanner();toast('Backup creato')}
-document.getElementById('bk').onclick=doBackup;
+document.getElementById('bk').onclick=e=>{e.stopPropagation();bkStatus();document.getElementById('bkm').classList.toggle('open')};
+document.getElementById('bkm').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-b]');if(!b)return;const m=document.getElementById('bkm');if(b.dataset.b==='now'){m.classList.remove('open');doBackup()}else if(b.dataset.b==='rest'){m.classList.remove('open');frest.click()}else if(b.dataset.b==='snz'){snooze=Date.now()+3600000;bkBanner();m.classList.remove('open');toast('Te lo ricordo tra 1 ora')}});
+document.addEventListener('click',()=>document.getElementById('bkm').classList.remove('open'));
 frest.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());let r;if(j.root&&j.root.list)r={list:j.root.list.map(norm).slice(0,MAXC),cur:0,custom:j.root.custom||{},tpl:j.root.tpl||[]};else if(j.state&&j.state.ph)r={list:[norm(j.state)],cur:0};else throw 0;if(!r.list.length)throw 0;if(!confirm('Ripristinare il backup ('+r.list.length+' codici)? I dati attuali verranno sostituiti.'))return;R=r;S=R.list[0];await DB.set('state',R);tab='gen';render();renderCodes();toast('Backup ripristinato')}catch(x){toast('File di backup non valido')}};
 
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(tmr);DB.set('state',R)}});
