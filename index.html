@@ -335,6 +335,7 @@ header small#saved{font-size:11px}
 .aseg button.on{background:#007AFF;color:#fff;box-shadow:none}
 .aseg .adel{flex:0 0 44px;color:#666}
 .rsv{display:inline-block;background:#E8F0FE;color:#0A4FB3;border:1px solid #9DBFF5;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:500;margin-left:6px}
+.pz{position:relative}.pz img{display:block;width:100%}.zt{position:absolute;right:6px;bottom:6px;width:72px;height:72px;border:2px solid #fff;border-radius:6px;padding:0;background-color:#fff;box-shadow:0 0 0 1px #0004}.zt i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid #e11;border-radius:50%}
 </style>
 </head>
 <body>
@@ -889,9 +890,9 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function readImg(file,max=1400,q=.72){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res({data:c.toDataURL('image/jpeg',q),w,h})};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 let target=null;
 let linkIdx=null;
-async function addFiles(files){if(!files.length||!target)return;if(target==='dwg'){try{const im=await readImg(files[0],2000,.8);S.dwg={data:im.data,w:im.w,h:im.h,marks:[]};OC=[]}catch(e){toast('Immagine non leggibile')}save();render();toast('Disegno caricato');return}const list=target==='extra'?S.extra:S.ph[target].photos;
- for(const f of files){try{const im=await readImg(f);const ph={...im,id:uid(),cap:'',pz:'',t:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};list.push(ph);if(linkIdx!=null&&target!=='extra'){const d=S.ph[target];d.links=d.links||{};d.links[linkIdx]=[...(d.links[linkIdx]||[]),ph.id]}}catch(e){toast('Immagine non leggibile')}}
- if(afterIdx!=null&&target!=='extra'){const d=S.ph[target];d.after=d.after||{};const n=files.length,ids=list.slice(-n).map(p=>p.id);d.after[afterIdx]=[...(d.after[afterIdx]||[]),...ids]}afterIdx=null;linkIdx=null;save();render();toast(files.length+' foto aggiunta/e')}
+async function addFiles(files){if(!files.length||!target)return;if(target==='dwg'){try{const im=await readImg(files[0],2000,.8);S.dwg={data:im.data,w:im.w,h:im.h,marks:[]};OC=[]}catch(e){toast('Immagine non leggibile')}save();render();toast('Disegno caricato');return}const list=target==='extra'?S.extra:S.ph[target].photos;const added=[],tgt0=target,isAft=afterIdx!=null;
+ for(const f of files){try{const im=await readImg(f);const ph={...im,id:uid(),cap:'',pz:'',t:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};list.push(ph);added.push(ph);if(linkIdx!=null&&target!=='extra'){const d=S.ph[target];d.links=d.links||{};d.links[linkIdx]=[...(d.links[linkIdx]||[]),ph.id]}}catch(e){toast('Immagine non leggibile')}}
+ if(afterIdx!=null&&target!=='extra'){const d=S.ph[target];d.after=d.after||{};const n=files.length,ids=list.slice(-n).map(p=>p.id);d.after[afterIdx]=[...(d.after[afterIdx]||[]),...ids]}afterIdx=null;linkIdx=null;save();render();toast(files.length+' foto aggiunta/e');if(!isAft&&S.dwg)for(const ph of added){const ix=list.indexOf(ph);if(ix>=0)await openZone(tgt0,ix,true)}}
 fcam.onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 fgal.onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 fpdf.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadPdfDrawing(f)};
@@ -915,7 +916,7 @@ function statHtml(m){const s=stat(m);if(!s.n)return'<span class="badge n">nessun
 // ---------- viste ----------
 function photosHtml(key){const list=key==='extra'?S.extra:S.ph[key].photos;
  return `<div class="row"><button class="btn p" data-a="cam" data-k="${key}">📷 Scatta foto</button><button class="btn" data-a="gal" data-k="${key}">🖼 Dalla galleria</button></div>
- <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X'+(i+1):phL(i,list.length,key)} · ${esc(p.t||'')}</span><span><button class="btn s" data-a="zone" data-k="${key}" data-i="${i}">📍 Zona${p.zone?' ✓':''}</button> <button class="btn s" data-a="ann" data-k="${key}" data-i="${i}">✏️ Annota</button> <button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></span></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"></div></div>`).join('')}</div>`}
+ <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X'+(i+1):phL(i,list.length,key)} · ${esc(p.t||'')}</span><span><button class="btn s" data-a="zone" data-k="${key}" data-i="${i}">📍 Zona${p.zone?' ✓':''}</button> <button class="btn s" data-a="ann" data-k="${key}" data-i="${i}">✏️ Annota</button> <button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></span></div><div class="pz"><img src="${p.data}" alt="">${zThumb(p,key,i)}</div><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"></div></div>`).join('')}</div>`}
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const tipHidden=()=>{try{return localStorage.getItem('tipHome')==='1'}catch(e){return false}};
@@ -1193,16 +1194,17 @@ async function makePdf(comp){const s0=S;if(comp)S=comp;try{return await makePdfC
 function flatDwg(){return new Promise(res=>{if(!S.dwg)return res(null);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=S.dwg.w;c.height=S.dwg.h;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const r=Math.max(14,c.width/55);(S.dwg.marks||[]).forEach(m=>{const px=m.x*c.width,py=m.y*c.height;x.beginPath();x.arc(px,py,r,0,7);x.fillStyle='rgba(255,255,255,.88)';x.fill();x.lineWidth=r/5;x.strokeStyle='#d00000';x.stroke();x.fillStyle='#d00000';x.font='bold '+Math.round(r*1.15)+'px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(m.l,px,py+r*.05)});res({data:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height})};im.onerror=()=>res(null);im.src=S.dwg.data})}
 let MULTI=null;
 
-function openZone(k,i){if(!S.dwg){toast('Carica prima il disegno nella scheda Quote');return}
+function zThumb(p,k,i){if(!p.zone||!S.dwg)return '';const W=S.dwg.w,H=S.dwg.h,sz=Math.min(W,H)*.34,B=72;const sx=Math.min(Math.max(0,p.zone.x*W-sz/2),W-sz),sy=Math.min(Math.max(0,p.zone.y*H-sz/2),H-sz);const cx=(p.zone.x*W-sx)/sz*B,cy=(p.zone.y*H-sy)/sz*B;return `<button class="zt" data-a="zone" data-k="${k}" data-i="${i}" style="background-image:url(${S.dwg.data});background-size:${W/sz*B}px ${H/sz*B}px;background-position:${-sx/sz*B}px ${-sy/sz*B}px"><i style="left:${cx}px;top:${cy}px"></i></button>`}
+function openZone(k,i,auto){return new Promise(res=>{if(!S.dwg){toast('Carica prima il disegno nella scheda Quote');return res()}
  const list=k==='extra'?S.extra:S.ph[k].photos,p=list[i];if(!p)return;let z=p.zone?{x:p.zone.x,y:p.zone.y}:null,big=false;
  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:#111;display:flex;flex-direction:column';
- o.innerHTML='<div style="color:#fff;padding:10px 12px;font-size:14px">Tocca sul disegno la zona della foto</div><div id="zw" style="flex:1;overflow:auto;position:relative"><div id="zi" style="position:relative;width:100%"><img src="'+S.dwg.data+'" style="width:100%;display:block;background:#fff"><div id="zc" style="position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:4px solid #e11;border-radius:50%;pointer-events:none;display:none"></div></div></div><div style="display:flex;gap:8px;padding:10px"><button class="btn" id="zz" style="flex:1">Zoom</button><button class="btn" id="zx" style="flex:1">Togli zona</button><button class="btn p" id="zok" style="flex:1">Fatto</button></div>';
+ o.innerHTML='<div style="color:#fff;padding:10px 12px;font-size:14px">'+(auto?'Dove si trova? ':'')+'Tocca sul disegno la zona della foto '+(k==='extra'?'X'+(i+1):phL(i,list.length,k))+'</div><div id="zw" style="flex:1;overflow:auto;position:relative"><div id="zi" style="position:relative;width:100%"><img src="'+S.dwg.data+'" style="width:100%;display:block;background:#fff"><div id="zc" style="position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:4px solid #e11;border-radius:50%;pointer-events:none;display:none"></div></div></div><div style="display:flex;gap:8px;padding:10px"><button class="btn" id="zz" style="flex:1">Zoom</button><button class="btn" id="zx" style="flex:1">Togli zona</button><button class="btn p" id="zok" style="flex:1">Salta</button></div>';
  document.body.appendChild(o);const zi=o.querySelector('#zi'),zc=o.querySelector('#zc');
- const show=()=>{if(z){zc.style.display='block';zc.style.left=z.x*100+'%';zc.style.top=z.y*100+'%'}else zc.style.display='none'};show();
+ const ok=o.querySelector('#zok');const show=()=>{ok.textContent=z?'Fatto':'Salta';if(z){zc.style.display='block';zc.style.left=z.x*100+'%';zc.style.top=z.y*100+'%'}else zc.style.display='none'};show();
  zi.onclick=e=>{const r=zi.getBoundingClientRect();z={x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};show()};
  o.querySelector('#zz').onclick=()=>{big=!big;zi.style.width=big?'260%':'100%'};
  o.querySelector('#zx').onclick=()=>{z=null;show()};
- o.querySelector('#zok').onclick=()=>{if(z)p.zone=z;else delete p.zone;o.remove();save();render()}}
+ o.querySelector('#zok').onclick=()=>{if(z)p.zone=z;else delete p.zone;o.remove();save();render();res()}})}
 function zoneCrop(img,z){if(!img||!z)return null;const W=img.naturalWidth,H=img.naturalHeight,sz=Math.min(W,H)*.34;let sx=Math.min(Math.max(0,z.x*W-sz/2),W-sz),sy=Math.min(Math.max(0,z.y*H-sz/2),H-sz);const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,320,320);x.drawImage(img,sx,sy,sz,sz,0,0,320,320);x.beginPath();x.arc((z.x*W-sx)/sz*320,(z.y*H-sy)/sz*320,26,0,7);x.lineWidth=6;x.strokeStyle='#e11';x.stroke();return c.toDataURL('image/jpeg',.85)}
 function loadImgEl(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})}
 function pdfFooter(doc,PW,PH_,MG,skip){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120);doc.text(`Report di controllo - pag. ${i}/${n}`,PW/2,PH_-7,{align:'center'});if(i>1&&!(skip||[]).includes(i))try{doc.addImage(LOGO,'PNG',PW-MG-9,3.5,9,9)}catch(e){}}}
@@ -1277,8 +1279,8 @@ const cards=pairs=>{const n=3,gap=3,w=(CW-gap*(n-1))/n;for(let i=0;i<pairs.lengt
   list.forEach(({p,n})=>{const ih=Math.min(pw*p.h/p.w,52),iw=ih*p.w/p.h;const cr=(p.zone&&ZIMG)?zoneCrop(ZIMG,p.zone):null;const sp=cr?2:1;const capL=txt(`${typeof pre==='function'?pre(n):pre+n}${p.cap?' - '+p.cap:''}`,sp*pw+(sp-1)*gap,{s:8});const bh=ih+capL.length*3.6+3;
    if(col>0&&col+sp>3){y=y0+rowH+3;col=0}
    if(col===0){need(bh);y0=y;rowH=0}
-   const x=MG+col*(pw+gap);try{doc.addImage(p.data,'JPEG',x+(pw-iw)/2,y0,iw,ih)}catch(e){}doc.setDrawColor(190);doc.setLineWidth(.2);doc.rect(x,y0,pw,ih);
-   if(cr){const cs=Math.min(ih,pw);const cx=x+pw+gap;try{doc.addImage(cr,'JPEG',cx,y0,cs,cs)}catch(e){}doc.rect(cx,y0,cs,cs);}
+   const x=MG+col*(pw+gap);try{doc.addImage(p.data,'JPEG',cr?x:x+(pw-iw)/2,y0,iw,ih)}catch(e){}doc.setDrawColor(190);doc.setLineWidth(.2);if(!cr)doc.rect(x,y0,pw,ih);
+   if(cr){const cx=x+iw;try{doc.addImage(cr,'JPEG',cx,y0,ih,ih)}catch(e){}doc.rect(x,y0,iw+ih,ih);doc.line(cx,y0,cx,y0+ih);}
    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(30);doc.text(capL,x,y0+ih+3.6+(cr&&ih<pw?pw-ih:0)*0);
    rowH=Math.max(rowH,bh);col+=sp;if(col>=3){y=y0+rowH+3;col=0}});
   if(col>0)y=y0+rowH+3}
