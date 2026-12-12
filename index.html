@@ -266,6 +266,30 @@ body{padding-bottom:80px}
 .gr{display:flex;align-items:center;gap:8px;padding:0 14px;min-height:40px;border-bottom:.5px solid #E5E5EA}
 .gr label{margin:0!important;width:96px;flex:none;font-size:13px;color:#8A8A8E;font-weight:400}
 .gr input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;padding:8px 0!important;font-size:15px;border-radius:0!important;text-align:left}
+
+/* campo: barra in basso + tasti grandi */
+nav#nav{position:fixed!important;left:0;right:0;bottom:0;top:auto;z-index:60;display:flex!important;gap:0!important;background:rgba(255,255,255,.96)!important;border-top:.5px solid #C7C7CC;border-radius:0!important;margin:0!important;padding:6px 6px calc(8px + env(safe-area-inset-bottom))!important;overflow:visible!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+nav#nav button{flex:1!important;display:flex;flex-direction:column;align-items:center;gap:2px;background:none!important;box-shadow:none!important;border:0!important;border-radius:10px!important;color:#8A8A8E!important;font-size:11px!important;font-weight:500;padding:6px 2px!important;min-height:52px}
+nav#nav button::before{font-size:22px;line-height:1.1;content:'▤'}
+nav#nav button[data-k=ctl]::before{content:'✓'}
+nav#nav button[data-k=quote]::before{content:'⌖'}
+nav#nav button[data-k=rep]::before{content:'★'}
+nav#nav button.on{color:#007AFF!important}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+.fab{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+.ddl{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:52vh;background:transparent!important;border-radius:0!important}
+.ddl .ddo,.ddl .ddo2{border:0!important;border-radius:12px;background:#fff;min-height:60px;box-shadow:0 0 0 .5px #D1D1D6;font-size:14.5px;padding:10px 12px!important;display:flex;align-items:center}
+.ddl .ddo2{padding:0!important}.ddl .ddo2 .ddo{box-shadow:none;border-radius:12px 0 0 12px}
+.ddl .ddo:first-child{grid-column:1/-1;min-height:56px}
+.ddl .ddo[data-i=altro]{grid-column:1/-1;color:#007AFF}
+.ddq{min-height:44px;font-size:16px}
+.ddh{min-height:56px;padding:0 6px}
+.seg button{min-height:56px;font-size:16px!important;border-radius:14px!important}
+.seg button.on.ok{background:#34C759!important;color:#fff!important;border-color:#34C759!important}
+.seg button.on.ri{background:#FF9500!important;color:#fff!important;border-color:#FF9500!important}
+.seg button.on.ko{background:#FF3B30!important;color:#fff!important;border-color:#FF3B30!important}
+.fabb{padding:15px 22px;font-size:16px}
+.chk{min-height:52px}
 </style>
 </head>
 <body>
@@ -1231,5 +1255,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  lastBk=(await DB.get('lastBk'))||0;lastChg=(await DB.get('lastChg'))||0;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();render();renderCodes();bkStatus()})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>document.body.appendChild(document.getElementById('nav'))</script>
 </body>
 </html>
