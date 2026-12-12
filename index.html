@@ -308,11 +308,15 @@ header select#cs,header #cs{color:#fff!important;background:transparent!importan
 header #hdesc{color:#bbb!important}
 header small#saved{color:#bbb!important}
 header #bk{color:#4DA3FF!important}
+
+.hl2{display:flex;align-items:center;gap:8px;min-width:0;margin-top:2px}
+#hsm{flex:none;background:#FF9500;color:#111;font-weight:700;font-size:12.5px;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.hl2 #hdesc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
 <header>
-  <div class="hrow"><div class="hcode"><select id="cs"></select><div id="hdesc"></div></div><div class="hr2"><small id="saved">salvato</small><button id="bk">Backup<i id="bkdot"></i></button></div></div>
+  <div class="hrow"><div class="hcode"><select id="cs"></select><div class="hl2"><span id="hsm"></span><span id="hdesc"></span></div></div><div class="hr2"><small id="saved">salvato</small><button id="bk">Backup<i id="bkdot"></i></button></div></div>
   <div id="bkm"><div id="bkst"></div><button class="bmi p" data-b="now">Crea backup ora</button><button class="bmi" data-b="rest">Ripristina backup</button><button class="bmi g" data-b="snz">Ricordamelo tra 1 ora</button></div>
   <nav id="nav"></nav><div id="sub"></div>
 </header>
@@ -971,7 +975,8 @@ function vRep(){const rows=cyc().map(p=>{const d=phData(p),ms=d.misure.map(stat)
  <div class="card"><h2>Foto aggiuntive</h2>${photosHtml('extra')}</div>
  <div class="card"><h2>Relazione tra le fasi</h2><textarea data-a="rel" placeholder="Il grezzo influisce sull'imbutitura? L'imbutito sulla piegatura?">${esc(S.rel)}</textarea><label>Azioni correttive da intraprendere</label><textarea data-a="azioni">${esc(S.azioni)}</textarea></div>
  <div class="card"><h2>Genera report (codice selezionato)</h2><div class="row"><button class="btn p" data-a="pdf">📄 Crea PDF</button><button class="btn" data-a="share">📤 Condividi PDF</button></div><div class="row" style="margin-top:8px"><button class="btn" data-a="pdfall">📚 PDF di tutti i codici</button></div><p class="hint">Il PDF include dati, parametri, controlli, tabelle misure, foto con didascalia, registro delle azioni correttive e riepilogo. Tutto resta sul telefono.</p></div>`}
-function render(){PS=null;if(!tabsList().some(t=>t[0]===tab))tab='gen';document.getElementById('nav').innerHTML=tabsList().map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}">${n}</button>`).join('');
+function hdrSamp(){const e=document.getElementById('hsm');if(!e)return;try{const c=camp();e.textContent='Campione n. '+(c.cur+1)+''}catch(x){}}
+function render(){PS=null;hdrSamp();if(!tabsList().some(t=>t[0]===tab))tab='gen';document.getElementById('nav').innerHTML=tabsList().map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}">${n}</button>`).join('');
  const y=window.scrollY;document.getElementById('sub').innerHTML=tab==='ctl'?subHtml():'';document.body.classList.toggle('ctl',tab==='ctl'&&S.cycle.length>0);document.getElementById('main').innerHTML=tab==='gen'?vGen():tab==='ctl'?vCtl():tab==='quote'?vQuote():vEsito();window.scrollTo(0,y);bkBanner()}
 
 function loadScript(src,g){return new Promise((res,rej)=>{if(g&&window[g])return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('script '+src));document.head.appendChild(sc)})}
@@ -1247,7 +1252,7 @@ setInterval(bkBanner,60000);
 
 // ---------- codici ----------
 const codeLabel=(c,i)=>(i+1)+'. '+((c.gen.f1||'').trim()||'(senza codice)');
-function renderCodes(){const sel=document.getElementById('cs');sel.innerHTML=R.list.map((c,i)=>`<option value="${i}" ${i===R.cur?'selected':''}>${esc(codeLabel(c,i))}</option>`).join('')+(R.list.length<MAXC?'<option value="new">＋ Nuovo codice</option>':'');document.getElementById('hdesc').textContent=(S.gen.f0||'').trim()}
+function renderCodes(){const sel=document.getElementById('cs');sel.innerHTML=R.list.map((c,i)=>`<option value="${i}" ${i===R.cur?'selected':''}>${esc(codeLabel(c,i))}</option>`).join('')+(R.list.length<MAXC?'<option value="new">＋ Nuovo codice</option>':'');document.getElementById('hdesc').textContent=(S.gen.f0||'').trim();hdrSamp()}
 function addCode(){if(R.list.length>=MAXC)return;R.list.push(blank());R.cur=R.list.length-1;S=R.list[R.cur];tab='gen';save();render();renderCodes();window.scrollTo(0,0);toast('Nuovo codice '+R.list.length+' di '+MAXC)}
 document.getElementById('cs').onchange=e=>{if(e.target.value==='new'){addCode();return}R.cur=+e.target.value;S=R.list[R.cur];tab='gen';save();render();renderCodes();window.scrollTo(0,0)};
 // ---------- backup ----------
