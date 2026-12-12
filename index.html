@@ -11,7 +11,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Report di controllo</title>
-<meta name="claude:search" content="Modulo per telefono per raccogliere foto, misure e difetti durante i controlli su un ciclo di lavorazione di lamiera (taglio laser, imbutitura, piegatura, saldatura, verniciatura e altre). Si scelgono le lavorazioni, si scattano foto, si inseriscono le misure su 10 pezzi e le cause ipotizzate dei difetti, poi si crea un report in PDF. Aspetto: schede a tema blu, adatte a schermo piccolo.">
+<meta name="claude:search" content="Modulo per telefono per raccogliere foto, misure e difetti durante i controlli su un ciclo di lavorazione di lamiera (taglio laser, imbutitura, piegatura, saldatura, verniciatura e altre). Si scelgono le lavorazioni, si scattano foto, si inseriscono le misure su 10 pezzi e i difetti, poi si crea un report in PDF. Aspetto: schede a tema blu, adatte a schermo piccolo.">
 <style>
 :root{--acc:#1F3A5F;--bg:#F3F5F8;--card:#fff;--line:#D5DAE1;--txt:#1b2430;--mut:#6B7686;--ok:#1a7f43;--ko:#b3261e}
 html{-webkit-text-size-adjust:100%}
@@ -829,14 +829,14 @@ const actsHtml=(k,i,d)=>{const L=getActs(d,i),af=((d.after||{})[i])||[];ensureId
  const rows=L.map((x,j)=>`<div class="act"><input type="text" placeholder="Azione correttiva" value="${esc(x.t||'')}" data-a="actt" data-k="${k}" data-i="${i}" data-j="${j}"><div class="arow"><input type="text" placeholder="Responsabile" value="${esc(x.resp||'')}" data-a="actr" data-k="${k}" data-i="${i}" data-j="${j}"><input type="date" value="${esc(x.due||'')}" data-a="actd" data-k="${k}" data-i="${i}" data-j="${j}"></div><div class="aseg">${['ap','co','ch'].map(st=>`<button class="${x.st===st?'on':''}" data-a="acts" data-k="${k}" data-i="${i}" data-j="${j}" data-v="${st}">${ACT_ST[st]}</button>`).join('')}<button class="adel" data-a="actdel" data-k="${k}" data-i="${i}" data-j="${j}" aria-label="Elimina azione">✕</button></div>${x.st==='ch'&&x.ds?`<div class="hint" style="margin:4px 0 0">Chiusa il ${esc(x.ds)}</div>`:''}</div>`).join('');
  const aft=L.some(x=>x.st==='ch')||af.length?`<div class="lkh">Foto dopo l'azione</div>${d.photos.length?`<div class="chips">${d.photos.map((p,j)=>`<button class="pchip ${af.includes(p.id)?'on':''}" data-a="lnkaf" data-k="${k}" data-i="${i}" data-pid="${p.id}"><img src="${p.data}" alt=""><span>${phL(j,d.photos.length,k)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="btn s" data-a="camaf" data-k="${k}" data-i="${i}">📷 Foto dopo</button></div>`:'';
  return `<div class="actb">${rows}<button class="btn s" data-a="actadd" data-k="${k}" data-i="${i}">＋ Azione correttiva</button>${aft}</div>`};
-const czHtml=(k,i,d)=>{ensureIds(d);const lk=((d.links||{})[i])||[];return `<div class="czb">${getCz(d,i).map((v,j)=>`<div class="czr"><span>${j+1}</span><input type="text" placeholder="Ipotesi di causa ${j+1}" value="${esc(v)}" data-a="cz" data-k="${k}" data-i="${i}" data-j="${j}"></div>`).join('')}<button class="btn s" data-a="addcz" data-k="${k}" data-i="${i}">＋ Aggiungi ipotesi</button>
+const czHtml=(k,i,d)=>{ensureIds(d);const lk=((d.links||{})[i])||[];return `<div class="czb">
  <div class="lkh">Foto collegate a questo difetto</div>${d.photos.length?`<div class="chips">${d.photos.map((p,j)=>`<button class="pchip ${lk.includes(p.id)?'on':''}" data-a="lnk" data-k="${k}" data-i="${i}" data-pid="${p.id}"><img src="${p.data}" alt=""><span>${phL(j,d.photos.length,k)}</span></button>`).join('')}</div>`:'<p class="hint" style="margin:2px 0 6px">Nessuna foto ancora: scattane una qui sotto.</p>'}
  <div class="row"><button class="btn s" data-a="camd" data-k="${k}" data-i="${i}">📷 Scatta foto del difetto</button><button class="btn s" data-a="gald" data-k="${k}" data-i="${i}">🖼 Galleria</button></div></div>`};
 const customNames=(k,d)=>{const a=((R.custom||{})[k]||[]).slice();Object.keys(d.checks||{}).forEach(x=>{if(x.startsWith('c_')&&d.checks[x]&&!a.includes(x.slice(2)))a.push(x.slice(2))});return a};
 const getActs=(d,key)=>((d.acts||(d.acts={}))[key]||(d.acts[key]=[]));
 const isRes=(d,key)=>{const a=(d.acts||{})[key]||[];return a.length>0&&a.every(x=>x.st==='ch')};
 const ACT_ST={ap:'Aperta',co:'In corso',ch:'Chiusa'};
-const defList=(p,d)=>{const f=[];p.checks.forEach((q,i)=>{if(d.checks[i])f.push([q,getCz(d,i).filter(x=>x.trim()),i])});customNames(p.k,d).forEach(n=>{const key='c_'+n;if(d.checks[key])f.push([n,getCz(d,key).filter(x=>x.trim()),key])});if(d.checks.altro)f.push(['Altri difetti'+(d.altro?': '+d.altro:''),getCz(d,'altro').filter(x=>x.trim()),'altro']);return f};
+const defList=(p,d)=>{const f=[];p.checks.forEach((q,i)=>{if(d.checks[i])f.push([q,[],i])});customNames(p.k,d).forEach(n=>{const key='c_'+n;if(d.checks[key])f.push([n,[],key])});if(d.checks.altro)f.push(['Altri difetti'+(d.altro?': '+d.altro:''),[],'altro']);return f};
 const EG_TXT={ok:'OK',ri:'OK CON RISERVA',ko:'NON OK'};
 function summ(){const ph=cyc();let nk=0,nr=0,nd=0,np=0,anyNo=false;const bad=[],defs=[],sess=[];const multi=nCamp()>1;
  forEachSample(i=>{const f=sampInfo();ph.forEach(p=>{const d=phData(p);if(d.nodef)anyNo=true;defList(p,d).forEach(x=>defs.push((multi?'C'+(i+1)+' ':'')+p.n+': '+x[0]))});nd+=f.nd;np+=f.np;const es=(camp().es[i])||f.auto;sess[i]=es;if(es==='ko')nk++;else if(es==='ri')nr++});
@@ -915,7 +915,7 @@ function statHtml(m){const s=stat(m);if(!s.n)return'<span class="badge n">nessun
 // ---------- viste ----------
 function photosHtml(key){const list=key==='extra'?S.extra:S.ph[key].photos;
  return `<div class="row"><button class="btn p" data-a="cam" data-k="${key}">📷 Scatta foto</button><button class="btn" data-a="gal" data-k="${key}">🖼 Dalla galleria</button></div>
- <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X'+(i+1):phL(i,list.length,key)} · ${esc(p.t||'')}</span><span><button class="btn s" data-a="ann" data-k="${key}" data-i="${i}">✏️ Annota</button> <button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></span></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"></div></div>`).join('')}</div>`}
+ <div class="photos">${list.map((p,i)=>`<div class="ph"><div class="t"><span>${key==='extra'?'X'+(i+1):phL(i,list.length,key)} · ${esc(p.t||'')}</span><span><button class="btn s" data-a="zone" data-k="${key}" data-i="${i}">📍 Zona${p.zone?' ✓':''}</button> <button class="btn s" data-a="ann" data-k="${key}" data-i="${i}">✏️ Annota</button> <button class="btn d s" data-a="delph" data-k="${key}" data-i="${i}">✕</button></span></div><img src="${p.data}" alt=""><div class="m"><input type="text" placeholder="Didascalia" value="${esc(p.cap)}" data-a="cap" data-k="${key}" data-i="${i}"></div></div>`).join('')}</div>`}
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const tipHidden=()=>{try{return localStorage.getItem('tipHome')==='1'}catch(e){return false}};
@@ -975,7 +975,7 @@ function vPhase(k){const p=PH.find(x=>x.k===k),d=phData(p);
  return `<div class="card"><h2>Difetti riscontrati</h2><div class="dtg">${tl.join('')}</div>
  ${chosen.map(c=>`<div style="border-bottom:1px solid #eef0f3"><div class="dtit">${c.name}${isRes(d,String(c.key))?' <span class="rsv">✓ Risolto</span>':''}</div>${c.html}${actsHtml(k,String(c.key),d)}</div>`).join('')}
  ${d.checks.altro?`<div><div class="dtit">Altri difetti</div><input type="text" style="margin:2px 0 8px" placeholder="Descrivi il difetto riscontrato" value="${esc(d.altro||'')}" data-a="altro" data-k="${k}"><button class="btn s" data-a="csave" data-k="${k}" style="margin:0 0 8px">＋ Salva nell'elenco di questa lavorazione</button>${czHtml(k,'altro',d)}${actsHtml(k,'altro',d)}</div>`:''}
- <p class="hint">Tocca un difetto per sceglierlo: sotto compaiono cause e foto collegate. Toccalo di nuovo per toglierlo.</p></div>
+ <p class="hint">Tocca un difetto per sceglierlo: sotto compaiono foto e azioni correttive. Toccalo di nuovo per toglierlo.</p></div>
  <div class="card"><h2>Foto</h2>${photosHtml(k)}</div>
  <div class="card"><h2>Note della lavorazione</h2><label>Note</label><textarea data-a="note" data-k="${k}">${esc(d.note)}</textarea></div>`}
 function phPickHtml(){const un=PH.filter(p=>!S.cycle.includes(p.k));return un.length?`<div class="pk">${un.map(p=>`<span class="chp" data-a="cphnew" data-k="${p.k}">＋ ${p.n}</span>`).join('')}</div>`:''}
@@ -1174,6 +1174,7 @@ M.addEventListener('click',async e=>{const b=e.target.closest('button[data-a],.c
  else if(a==='csave'){const d=S.ph[k],n=(d.altro||'').trim();if(!n){toast('Scrivi prima il difetto');return}R.custom=R.custom||{};const L=R.custom[k]=R.custom[k]||[];if(!L.includes(n)&&!PH.find(x=>x.k===k).checks.includes(n))L.push(n);const key='c_'+n;d.checks[key]=true;d.cause=d.cause||{};d.cause[key]=getCz(d,'altro');d.links=d.links||{};d.links[key]=(d.links.altro||[]).slice();d.checks.altro=false;d.altro='';delete d.cause.altro;delete d.links.altro;save();render();toast('Difetto aggiunto all\'elenco')}
  else if(a==='cdel'){const n=b.dataset.n;if(confirm('Togliere «'+n+'» dall\'elenco? Nei codici dove è spuntato resta comunque nel report.')){R.custom[k]=(R.custom[k]||[]).filter(x=>x!==n);save();render()}}
  else if(a==='ann')openAnn(k,i)
+ else if(a==='zone')openZone(k,i)
  else if(a==='tplsave'){const nm=(prompt('Nome del modello di ciclo (es. Laser + imbutitura + piegatura)')||'').trim();if(!nm)return;if(!S.cycle.length){toast('Seleziona prima le lavorazioni');return}R.tpl=R.tpl||[];const ex=R.tpl.find(x=>x.name===nm);if(ex)ex.cycle=S.cycle.slice();else R.tpl.push({name:nm,cycle:S.cycle.slice()});save();render();toast('Modello salvato')}
  else if(a==='tplapply'){const v=document.getElementById('tplsel').value;const t=(R.tpl||[])[+v];if(!t){toast('Scegli un modello');return}S.cycle=t.cycle.filter(x=>PH.some(p=>p.k===x));save();render();toast('Ciclo applicato')}
  else if(a==='tpldel'){const v=document.getElementById('tplsel').value;const t=(R.tpl||[])[+v];if(!t)return;if(confirm('Eliminare il modello «'+t.name+'»?')){R.tpl.splice(+v,1);save();render()}}
@@ -1191,8 +1192,21 @@ async function downloadFile(f){try{const c=(window.claude&&claude.use)?await Pro
 async function makePdf(comp){const s0=S;if(comp)S=comp;try{return await makePdfCur()}finally{S=s0}}
 function flatDwg(){return new Promise(res=>{if(!S.dwg)return res(null);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=S.dwg.w;c.height=S.dwg.h;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const r=Math.max(14,c.width/55);(S.dwg.marks||[]).forEach(m=>{const px=m.x*c.width,py=m.y*c.height;x.beginPath();x.arc(px,py,r,0,7);x.fillStyle='rgba(255,255,255,.88)';x.fill();x.lineWidth=r/5;x.strokeStyle='#d00000';x.stroke();x.fillStyle='#d00000';x.font='bold '+Math.round(r*1.15)+'px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(m.l,px,py+r*.05)});res({data:c.toDataURL('image/jpeg',.82),w:c.width,h:c.height})};im.onerror=()=>res(null);im.src=S.dwg.data})}
 let MULTI=null;
+
+function openZone(k,i){if(!S.dwg){toast('Carica prima il disegno nella scheda Quote');return}
+ const list=k==='extra'?S.extra:S.ph[k].photos,p=list[i];if(!p)return;let z=p.zone?{x:p.zone.x,y:p.zone.y}:null,big=false;
+ const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:#111;display:flex;flex-direction:column';
+ o.innerHTML='<div style="color:#fff;padding:10px 12px;font-size:14px">Tocca sul disegno la zona della foto</div><div id="zw" style="flex:1;overflow:auto;position:relative"><div id="zi" style="position:relative;width:100%"><img src="'+S.dwg.data+'" style="width:100%;display:block;background:#fff"><div id="zc" style="position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:4px solid #e11;border-radius:50%;pointer-events:none;display:none"></div></div></div><div style="display:flex;gap:8px;padding:10px"><button class="btn" id="zz" style="flex:1">Zoom</button><button class="btn" id="zx" style="flex:1">Togli zona</button><button class="btn p" id="zok" style="flex:1">Fatto</button></div>';
+ document.body.appendChild(o);const zi=o.querySelector('#zi'),zc=o.querySelector('#zc');
+ const show=()=>{if(z){zc.style.display='block';zc.style.left=z.x*100+'%';zc.style.top=z.y*100+'%'}else zc.style.display='none'};show();
+ zi.onclick=e=>{const r=zi.getBoundingClientRect();z={x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};show()};
+ o.querySelector('#zz').onclick=()=>{big=!big;zi.style.width=big?'260%':'100%'};
+ o.querySelector('#zx').onclick=()=>{z=null;show()};
+ o.querySelector('#zok').onclick=()=>{if(z)p.zone=z;else delete p.zone;o.remove();save();render()}}
+function zoneCrop(img,z){if(!img||!z)return null;const W=img.naturalWidth,H=img.naturalHeight,sz=Math.min(W,H)*.34;let sx=Math.min(Math.max(0,z.x*W-sz/2),W-sz),sy=Math.min(Math.max(0,z.y*H-sz/2),H-sz);const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,320,320);x.drawImage(img,sx,sy,sz,sz,0,0,320,320);x.beginPath();x.arc((z.x*W-sx)/sz*320,(z.y*H-sy)/sz*320,26,0,7);x.lineWidth=6;x.strokeStyle='#e11';x.stroke();return c.toDataURL('image/jpeg',.85)}
+function loadImgEl(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})}
 function pdfFooter(doc,PW,PH_,MG,skip){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120);doc.text(`Report di controllo - pag. ${i}/${n}`,PW/2,PH_-7,{align:'center'});if(i>1&&!(skip||[]).includes(i))try{doc.addImage(LOGO,'PNG',PW-MG-9,3.5,9,9)}catch(e){}}}
-async function makePdfCur(){toast('Creo il PDF…');await new Promise(r=>setTimeout(r,60));const dw=await flatDwg();
+async function makePdfCur(){toast('Creo il PDF…');await new Promise(r=>setTimeout(r,60));const dw=await flatDwg();const ZIMG=S.dwg?await loadImgEl(S.dwg.data):null;
  const {jsPDF}=window.jspdf;const doc=MULTI?MULTI.doc:new jsPDF({unit:'mm',format:'a4'});const PW=210,PH_=297,MG=14,CW=PW-2*MG;let y=MG;if(MULTI){if(MULTI.used)doc.addPage();MULTI.used=true;MULTI.first.push(doc.getNumberOfPages())}
  const acc=[0,122,255],gr=[244,246,248];
  const fix=s=>String(s??'').replace(/→/g,'->').replace(/≥/g,'>=').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[^\x00-\xFF]/g,'?');
@@ -1260,10 +1274,13 @@ const cards=pairs=>{const n=3,gap=3,w=(CW-gap*(n-1))/n;for(let i=0;i<pairs.lengt
  const blob=doc.output('blob');return new File([blob],`Report_controllo_${nm}_${S.gen.data||''}.pdf`,{type:'application/pdf'});
  function photosPdf(title,list,pre,newPage){if(!list.length)return;if(newPage){doc.addPage();y=MG;H1(title)}else{need(20);H2(title)}
   const gap=4,pw=(CW-2*gap)/3;let col=0,rowH=0,y0=y;
-  list.forEach(({p,n})=>{const ih=Math.min(pw*p.h/p.w,52),iw=ih*p.w/p.h;const capL=txt(`${typeof pre==='function'?pre(n):pre+n}${p.cap?' - '+p.cap:''}`,pw,{s:8});const bh=ih+capL.length*3.6+3;
+  list.forEach(({p,n})=>{const ih=Math.min(pw*p.h/p.w,52),iw=ih*p.w/p.h;const cr=(p.zone&&ZIMG)?zoneCrop(ZIMG,p.zone):null;const sp=cr?2:1;const capL=txt(`${typeof pre==='function'?pre(n):pre+n}${p.cap?' - '+p.cap:''}`,sp*pw+(sp-1)*gap,{s:8});const bh=ih+capL.length*3.6+3;
+   if(col>0&&col+sp>3){y=y0+rowH+3;col=0}
    if(col===0){need(bh);y0=y;rowH=0}
-   const x=MG+col*(pw+gap);try{doc.addImage(p.data,'JPEG',x+(pw-iw)/2,y0,iw,ih)}catch(e){}doc.setDrawColor(190);doc.setLineWidth(.2);doc.rect(x,y0,pw,ih);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(30);doc.text(capL,x,y0+ih+3.6);
-   rowH=Math.max(rowH,bh);col++;if(col===3){y=y0+rowH+3;col=0}});
+   const x=MG+col*(pw+gap);try{doc.addImage(p.data,'JPEG',x+(pw-iw)/2,y0,iw,ih)}catch(e){}doc.setDrawColor(190);doc.setLineWidth(.2);doc.rect(x,y0,pw,ih);
+   if(cr){const cs=Math.min(ih,pw);const cx=x+pw+gap;try{doc.addImage(cr,'JPEG',cx,y0,cs,cs)}catch(e){}doc.rect(cx,y0,cs,cs);}
+   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(30);doc.text(capL,x,y0+ih+3.6+(cr&&ih<pw?pw-ih:0)*0);
+   rowH=Math.max(rowH,bh);col+=sp;if(col>=3){y=y0+rowH+3;col=0}});
   if(col>0)y=y0+rowH+3}
 }
 
