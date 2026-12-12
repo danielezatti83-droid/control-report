@@ -741,7 +741,7 @@ const EXTRA={
  ver:['Crateri / fori di spillo','Spessore insufficiente sugli spigoli','Segni di mascheratura / ganci visibili','Bolle / sollevamenti','Aloni / macchie','Spessore eccessivo / accumuli','Sovra-cottura (ingiallimento)','Polimerizzazione insufficiente (superficie tenera)','Graffi dopo la verniciatura']
 };
 PH.forEach(p=>p.checks.push(...(EXTRA[p.k]||[])));
-const GEN=['Particolare / descrizione','Codice','Disegno n. / rev.','Stampo n.','Operatore / presenti','Motivo delle prove','Rif. ordine / lotto','Materiale (tipo / qualità)','Spessore nominale [mm]','Spessore misurato [mm]','Lotto / certificato','Strumenti di misura (id. / taratura)','Reparto / linea','Referente del controllo','Pellicola (tipologia)','Luogo delle prove'];const HID=[3,8,9,10];
+const GEN=['Particolare / descrizione','Codice','Disegno n. / rev.','Stampo n.','Report redatto da','Motivo delle prove','Rif. ordine / lotto','Materiale (tipo / qualità)','Spessore nominale [mm]','Spessore misurato [mm]','Lotto / certificato','Strumenti di misura (id. / taratura)','Reparto / linea','Referente del controllo','Pellicola (tipologia)','Luogo delle prove'];const HID=[3,8,9,10];
 const tabsList=()=>[['gen','Generali'],['ctl','Controllo'],['quote','Quote'],['rep','Esito']];
 let cph='';const getPh=()=>{if(!S.cycle.includes(cph))cph=S.cycle[0]||'';return cph};
 const ESITI=[['ok','OK'],['ri','Con riserva'],['ko','NO']];
