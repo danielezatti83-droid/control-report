@@ -907,7 +907,7 @@ function copyPrev(){const c=camp();if(c.cur<1){toast('Questo è il primo campion
 function phSt(p,d){if(d.esito)return d.esito;if(defList(p,d).some(x=>!isRes(d,x[2])))return 'ri';if(d.photos.length||d.nodef)return 'ok';return ''}
 
 let OKQ=null;
-function sampDirtyNow(){const c=camp();return cyc().some(p=>{const d=phData(p);return defList(p,d).length||d.esito==='ko'||d.esito==='ri'})||['ko','ri'].includes(c.es[c.cur]||sampInfo().auto)}
+function sampDirtyNow(si){const c=camp();if(si==null)si=c.cur;return cyc().some(p=>{const d=phData(p);return defList(p,d).length||d.esito==='ko'||d.esito==='ri'})||['ko','ri'].includes(c.es[si]||sampInfo().auto)}
 function okPhotoList(all){const out=[],code=((S.gen.f1||'codice')+'').replace(/[^\w-]/g,'_');forEachSample(si=>{PS=si+1;cyc().forEach((p,pi)=>{const d=phData(p);d.photos.forEach((ph,j)=>{if(!all&&ph.sv)return;out.push({n:code+'_C'+(si+1)+'_'+(pi+1)+'.'+(j+1)+'_'+p.k+'.jpg',data:ph.data,ph,lab:phL(j,d.photos.length,p.k)+'  '+p.n})})});});(S.extra||[]).forEach((ph,j)=>{if(all||!ph.sv)out.push({n:code+'_extra_'+(j+1)+'.jpg',data:ph.data,ph,lab:(S.gen.f1||'')+'  extra '+(j+1)})});return out}
 function unsavedCount(){let n=0;R.list.forEach(c=>{Object.values(c.ph||{}).forEach(d=>{(d.photos||[]).forEach(p=>{if(!p.sv)n++});(d.snap||[]).forEach(()=>{})});(c.extra||[]).forEach(p=>{if(!p.sv)n++});const cp=c.camp;if(cp&&cp.snap)cp.snap.forEach(sn=>{if(sn)Object.values(sn).forEach(x=>(x&&x.photos||[]).forEach(p=>{if(!p.sv)n++}))})});return n}
 const d2u8=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
@@ -964,7 +964,7 @@ async function makeDocx(){toast('Creo il file Word…');await new Promise(r=>set
   body.push(tbl([hd,...ms.map(m=>{const s=stat(m),runs=[];m.v.forEach((x,j)=>{if(String(x).trim()==='')return;runs.push(run((runs.length?'   ':'')+(CMPD?'C'+(j+1)+' ':'')+x,{sz:16,c:isBad(m,x)?'B3261E':'000000',b:isBad(m,x)}))});return tr([cell(ws[0],P(qName(m),{sz:16,af:0})),cell(ws[1],P(m.nom,{sz:16,af:0})),cell(ws[2],P(tolStr(m),{sz:14,af:0})),cell(ws[3],P(runs,{af:0})),cell(ws[4],P(s.n?num(s.mn):'',{sz:16,af:0})),cell(ws[5],P(s.n?num(s.mx):'',{sz:16,af:0})),cell(ws[6],P(s.n?num(s.av):'',{sz:16,af:0})),cell(ws[7],P(s.n?(s.ok==null?'-':s.ok?'OK':'NO'):'',{b:1,sz:16,af:0,c:s.ok===false?'B3261E':'000000'}),{fill:s.ok===false?'F8D0CC':undefined})])})],ws))});
  // campioni
  const ACTS=[];
- forEachSample(si=>{const c=camp();if(CMPD&&!sampDirtyNow())return;PS=si+1;const blk=[];
+ forEachSample(si=>{const c=camp();if(CMPD&&!sampDirtyNow(si))return;PS=si+1;const blk=[];
   P0.forEach(p=>{CK=p.k;const d=phData(p),df=defList(p,d),pars=p.params.map((q,i)=>[q,d.params[i]||'']).filter(x=>String(x[1]).trim());
    if(!(df.length||d.esito||(d.note||'').trim()||pars.length||d.photos.length))return;
    blk.push(P((P0.indexOf(p)+1)+'. '+p.n,{b:1,sz:24,bf:140,af:60,kn:1}));
